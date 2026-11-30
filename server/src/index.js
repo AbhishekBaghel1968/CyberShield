@@ -21,7 +21,7 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const { json } = require('express');
 
-const { testConnection } = require('./db/connection');
+const { connectDatabase, testConnection } = require('./db/connection');
 const { validateEnv, assertEnv } = require('./config/validateEnv');
 const healthRouter = require('./routes/health');
 const scansRouter = require('./routes/scans');
@@ -139,6 +139,18 @@ app.use(cookieParser());
 
 // Global API rate limiting (Phase 5.6)
 app.use('/api', apiLimiter);
+
+// Ensure MongoDB connection on serverless cold starts (Vercel Express service)
+app.use('/api', async (req, res, next) => {
+  if (process.env.NODE_ENV !== 'test') {
+    try {
+      await connectDatabase();
+    } catch (err) {
+      // Non-fatal: /api/health/live returns 200; DB-dependent routes return 503 cleanly
+    }
+  }
+  next();
+});
 
 // ── Routes ──────────────────────────────────────────────────────────────────
 

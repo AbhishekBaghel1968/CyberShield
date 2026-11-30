@@ -12,12 +12,16 @@
 import axios from 'axios';
 
 const envBaseUrl = import.meta.env.VITE_API_BASE_URL;
+const isViteStandaloneDev =
+  import.meta.env.DEV &&
+  typeof window !== 'undefined' &&
+  window.location?.port === '5173';
 const BASE_URL =
   envBaseUrl !== undefined && envBaseUrl !== null && envBaseUrl !== ''
     ? envBaseUrl
-    : import.meta.env.PROD
-      ? ''
-      : 'http://localhost:5000';
+    : isViteStandaloneDev
+      ? 'http://localhost:5000'
+      : '';
 
 const apiClient = axios.create({
   baseURL: BASE_URL,

@@ -148,20 +148,18 @@ Check backend health at **`http://localhost:5000/api/health`**.
    mongodb+srv://<username>:<password>@<cluster>.mongodb.net/cybershield?retryWrites=true&w=majority
    ```
 
-### Part B — Deploy Both Frontend & Backend on Vercel (Single Free Project)
+### Part B — Deploy Both Frontend & Backend on Vercel (Vercel Services)
 
-This repository is pre-configured for **same-origin full-stack Vercel deployment**:
-- **Frontend (`dist/`):** Built with Vite and served at `/`
-- **Backend (`/api/*`):** Express API served via the Vercel Serverless Function in [`api/index.js`](file:///D:/CyberShield/api/index.js)
-- **Routing & Installs:** Configured in [`vercel.json`](file:///D:/CyberShield/vercel.json) so `/api/(.*)` routes to `/api/index.js` and all other routes serve `/index.html`.
+This repository is configured as a **multi-service Vercel project** (`services` in [`vercel.json`](file:///D:/CyberShield/vercel.json)):
+- **`app` (`root: "."`, `framework: "vite"`):** React SPA built into `dist/` and served at `/`
+- **`server` (`root: "server"`, `framework: "express"`, `entrypoint: "src/index.js"`):** Express API mounted at `/api/(.*)`
 
 1. Push your repository to GitHub (make sure `.env` files are excluded — `.gitignore` already protects them).
-2. Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repository.
-3. Keep the root project settings (Vercel reads [`vercel.json`](file:///D:/CyberShield/vercel.json) automatically):
-   - **Root Directory:** `.` (project root)
-   - **Install Command:** `npm install && npm install --prefix server --omit=dev`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
+2. Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repository (leave **Root Directory** as `.`).
+3. To test both services together locally via Vercel CLI:
+   ```bash
+   vercel dev
+   ```
 4. Add these **Environment Variables** in **Vercel -> Project Settings -> Environment Variables**:
    ```env
    NODE_ENV=production
@@ -193,5 +191,5 @@ This repository is pre-configured for **same-origin full-stack Vercel deployment
 - **MongoDB Atlas connection timeout (`MongooseServerSelectionError`):**
   - Check **Network Access** in MongoDB Atlas allows `0.0.0.0/0` (for Vercel serverless IPs), and confirm special characters in your DB password are URL-encoded.
 - **404 on `/api/*` or React Router page refresh in Vercel:**
-  - Ensure [`vercel.json`](file:///D:/CyberShield/vercel.json) and [`api/index.js`](file:///D:/CyberShield/api/index.js) are committed to the repository.
+  - Ensure [`vercel.json`](file:///D:/CyberShield/vercel.json) is committed to the repository with both `services` and `rewrites`.
 - **Self-hosted Docker deployment:** See `docker-compose.yml`, `Dockerfile`, `nginx.conf`, and `ecosystem.config.cjs`.
