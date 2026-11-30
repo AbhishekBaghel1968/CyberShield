@@ -98,9 +98,17 @@ app.use(
 );
 
 // ── CORS Configuration (Phase 5.6) ─────────────────────────────────────────
-const allowedOrigins = CLIENT_ORIGIN.split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
+const allowedOrigins = Array.from(
+  new Set([
+    ...CLIENT_ORIGIN.split(',')
+      .map((o) => o.trim())
+      .filter(Boolean),
+    ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+    ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
+      : []),
+  ])
+);
 
 app.use(
   cors({

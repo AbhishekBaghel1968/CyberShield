@@ -142,79 +142,56 @@ Check backend health at **`http://localhost:5000/api/health`**.
 
 1. Sign up at [mongodb.com/atlas](https://www.mongodb.com/atlas) and create a **Free M0** cluster.
 2. Under **Database Access**, create a database user with read/write privileges.
-3. Under **Network Access**, allow access from your backend host (or `0.0.0.0/0` when using dynamic-IP free tiers like Render/Koyeb, protected by strong username/password + TLS).
+3. Under **Network Access**, allow access from `0.0.0.0/0` (required for Vercel Serverless Functions' dynamic IPs, protected by your database username/password + TLS).
 4. Copy the Node.js connection string and include `/cybershield` before `?retryWrites=true`:
    ```
    mongodb+srv://<username>:<password>@<cluster>.mongodb.net/cybershield?retryWrites=true&w=majority
    ```
 
-### Part B — Deploy the Backend (`server/`) for Free (Render / Koyeb)
+### Part B — Deploy Both Frontend & Backend on Vercel (Single Free Project)
+
+This repository is pre-configured for **same-origin full-stack Vercel deployment**:
+- **Frontend (`dist/`):** Built with Vite and served at `/`
+- **Backend (`/api/*`):** Express API served via the Vercel Serverless Function in [`api/index.js`](file:///D:/CyberShield/api/index.js)
+- **Routing & Installs:** Configured in [`vercel.json`](file:///D:/CyberShield/vercel.json) so `/api/(.*)` routes to `/api/index.js` and all other routes serve `/index.html`.
 
 1. Push your repository to GitHub (make sure `.env` files are excluded — `.gitignore` already protects them).
-2. Create a new **Web Service** on [Render](https://render.com/) (or Koyeb) connected to your GitHub repo:
-   - **Root Directory:** `server`
-   - **Build Command:** `npm install`
-   - **Start Command:** `npm start`
-   - **Instance Type:** `Free`
-3. Add these **Environment Variables** in your backend dashboard:
-   ```env
-   NODE_ENV=production
-   PORT=5000
-   MONGODB_URI=<YOUR_MONGODB_ATLAS_URI>
-   TRUST_PROXY=1
-   COOKIE_SECURE=true
-   COOKIE_SAMESITE=none
-   CLIENT_ORIGIN=https://<your-vercel-app>.vercel.app
-   JWT_SECRET=<64-char-random-hex-secret>
-   ```
-4. Deploy and confirm `https://<your-backend>.onrender.com/api/health` returns `"status": "ok"` and `"database": "connected"`.
-
-> **Cookie & CORS Choice (Direct vs. Proxy Rewrite):**
-> - If calling `https://<your-backend>.onrender.com` directly from Vercel (`VITE_API_BASE_URL=https://<your-backend>.onrender.com`), they are **cross-site domains**, so you **must** set `COOKIE_SAMESITE=none` and `COOKIE_SECURE=true` on the backend.
-> - To keep `COOKIE_SAMESITE=strict` (stronger privacy in Safari/strict browsers), proxy `/api/(.*)` through `vercel.json` (see Part C).
-
-### Part C — Deploy the Frontend on Vercel (Free Hobby Plan)
-
-This repo already includes [`vercel.json`](file:///D:/CyberShield/vercel.json) so direct page reloads on React Router paths (`/scanner`, `/dashboard`, `/admin`, `/login`, `/privacy-policy`, `/terms`) do not return `404`.
-
-1. Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repository.
-2. Configure the Vercel Build Settings:
-   - **Framework Preset:** `Vite`
+2. Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repository.
+3. Keep the root project settings (Vercel reads [`vercel.json`](file:///D:/CyberShield/vercel.json) automatically):
    - **Root Directory:** `.` (project root)
+   - **Install Command:** `npm install && npm install --prefix server --omit=dev`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-3. Set **Environment Variables** in Vercel Project Settings:
-   - **Standard Cross-Origin Setup:**
-     ```env
-     VITE_API_BASE_URL=https://<your-backend>.onrender.com
-     ```
-   - *(Alternative Same-Origin Proxy Setup — avoids third-party cookie blocking):* Leave `VITE_API_BASE_URL` unset/empty, set `COOKIE_SAMESITE=strict` on Render, and update `vercel.json` before deploying:
-     ```json
-     {
-       "rewrites": [
-         { "source": "/api/(.*)", "destination": "https://<your-backend>.onrender.com/api/$1" },
-         { "source": "/(.*)", "destination": "/index.html" }
-       ]
-     }
-     ```
-4. Click **Deploy**.
-5. Once Vercel assigns your live domain (`https://your-app.vercel.app`), ensure `CLIENT_ORIGIN=https://your-app.vercel.app` matches **exactly** (no trailing `/`) on your backend environment variables and redeploy/restart the backend if needed.
+4. Add these **Environment Variables** in **Vercel -> Project Settings -> Environment Variables**:
+   ```env
+   NODE_ENV=production
+   MONGODB_URI=<YOUR_MONGODB_ATLAS_URI>
+   JWT_SECRET=<64-char-random-hex-secret>
+   COOKIE_SECURE=true
+   COOKIE_SAMESITE=lax
+   TRUST_PROXY=1
+   CLIENT_ORIGIN=https://<your-vercel-app>.vercel.app
+   ```
+   *(Leave `VITE_API_BASE_URL` unset so frontend calls `/api/...` on the same Vercel origin with `HttpOnly` cookies.)*
+5. Click **Deploy**.
+6. Once Vercel assigns your live URL (`https://your-app.vercel.app`), update `CLIENT_ORIGIN` to match it **exactly** (no trailing `/`) if you hadn't known it beforehand, then trigger a **Redeploy**.
 
-### Part D — Verify Deployed App & GPS Requirements
+### Part C — Verify Deployed App & GPS Requirements
 
-1. Visit `https://your-app.vercel.app` (Vercel provides HTTPS automatically — required by browsers for `navigator.geolocation`).
-2. Test `/register` -> `/login` -> `/scanner`.
-3. Confirm browser GPS permission prompt appears cleanly before executing scans and `/dashboard` displays your Scan History, Scan Location, and Fraud Reports.
+1. Visit `https://your-app.vercel.app/api/health` and confirm `"status": "ok"` and `"database": "connected"`.
+2. Visit `https://your-app.vercel.app` (Vercel provides HTTPS automatically — required by browsers for `navigator.geolocation`).
+3. Test `/register` -> `/login` -> `/scanner`.
+4. Confirm browser GPS permission prompt appears cleanly before executing scans and `/dashboard` displays your Scan History, Scan Location, and Fraud Reports.
 
 ---
 
 ## Troubleshooting
 
 - **Login succeeds on Vercel but `/api/auth/me` immediately shows logged out:**
-  - Verify `CLIENT_ORIGIN` on backend matches your exact Vercel URL (`https://...`, no trailing slash).
-  - Verify `COOKIE_SAMESITE=none` and `COOKIE_SECURE=true` are set if frontend & backend are on different domains (or switch to the `vercel.json` `/api/*` proxy setup with `COOKIE_SAMESITE=strict`).
+  - Verify `CLIENT_ORIGIN` on Vercel matches your exact `https://<your-app>.vercel.app` URL (no trailing slash).
+  - Verify `COOKIE_SECURE=true` and `COOKIE_SAMESITE=lax` (same-origin) are set.
 - **MongoDB Atlas connection timeout (`MongooseServerSelectionError`):**
-  - Check **Network Access** in MongoDB Atlas allows your backend IP (or `0.0.0.0/0`), and confirm special characters in your DB password are URL-encoded.
-- **Render free tier cold starts:** Free instances sleep after 15 minutes of inactivity; the first request can take 20–50 seconds while waking up.
-- **404 on page refresh in Vercel:** Ensure `vercel.json` is committed in the project root.
+  - Check **Network Access** in MongoDB Atlas allows `0.0.0.0/0` (for Vercel serverless IPs), and confirm special characters in your DB password are URL-encoded.
+- **404 on `/api/*` or React Router page refresh in Vercel:**
+  - Ensure [`vercel.json`](file:///D:/CyberShield/vercel.json) and [`api/index.js`](file:///D:/CyberShield/api/index.js) are committed to the repository.
 - **Self-hosted Docker deployment:** See `docker-compose.yml`, `Dockerfile`, `nginx.conf`, and `ecosystem.config.cjs`.
