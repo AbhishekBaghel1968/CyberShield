@@ -29,20 +29,20 @@ export default function TermsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#080d18] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#1A202C] flex flex-col">
       <EmergencyBanner />
       <Navbar />
 
-      <main className="flex-1 py-16 px-6">
+      <main className="flex-1 py-14 px-6">
         <div className="mx-auto max-w-4xl space-y-8">
           <div className="text-center space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3.5 py-1 text-xs font-semibold text-cyan-300">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#C5DDD5] bg-[#ECF4F1] px-3 py-1 text-xs font-semibold text-[#1F5E4B]">
               <Scale size={13} /> Platform Terms of Use
             </span>
-            <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-[#1A202C] sm:text-4xl">
               Terms &amp; Conditions
             </h1>
-            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-300">
+            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#4A5568]">
               By creating an account or accessing CyberShield analysis tools, you agree to the responsible use guidelines and disclaimers outlined below.
             </p>
           </div>
@@ -51,13 +51,13 @@ export default function TermsPage() {
             {clauses.map(({ icon: Icon, title, body }) => (
               <section
                 key={title}
-                className="rounded-2xl border border-white/10 bg-[#0f172a] p-6 space-y-2.5"
+                className="rounded-lg border border-[#E2E4E9] bg-white p-6 space-y-2.5"
               >
-                <div className="inline-flex rounded-xl bg-cyan-400/10 p-2.5 text-cyan-400">
-                  <Icon size={20} />
+                <div className="inline-flex rounded-md border border-[#C5DDD5] bg-[#ECF4F1] p-2 text-[#1F5E4B]">
+                  <Icon size={18} />
                 </div>
-                <h2 className="text-base font-bold text-white">{title}</h2>
-                <p className="text-sm leading-relaxed text-slate-300">{body}</p>
+                <h2 className="text-base font-semibold text-[#1A202C]">{title}</h2>
+                <p className="text-sm leading-relaxed text-[#4A5568]">{body}</p>
               </section>
             ))}
           </div>
@@ -65,13 +65,13 @@ export default function TermsPage() {
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               to="/privacy-policy"
-              className="rounded-xl border border-slate-700 bg-slate-900/60 px-5 py-2.5 text-sm font-medium text-slate-200 hover:border-cyan-400/50 hover:text-white transition"
+              className="rounded-lg border border-[#CBD0D8] bg-white px-5 py-2.5 text-sm font-medium text-[#1A202C] hover:bg-[#F3F2EE] transition-colors"
             >
               View Privacy Policy
             </Link>
             <Link
               to="/register"
-              className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300 transition"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#1F5E4B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#17493A] transition-colors"
             >
               Create Free Account <ArrowRight size={15} />
             </Link>
@@ -83,4 +83,3 @@ export default function TermsPage() {
     </div>
   );
 }
-

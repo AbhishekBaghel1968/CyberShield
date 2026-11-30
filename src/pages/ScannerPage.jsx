@@ -9,7 +9,7 @@ export default function ScannerPage() {
   const initialTab = searchParams.get('tab') || 'url';
 
   return (
-    <div className="min-h-screen bg-[#080d18] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#1A202C] flex flex-col">
       <EmergencyBanner />
       <Navbar />
       <main className="flex-1">

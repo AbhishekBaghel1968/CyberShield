@@ -46,20 +46,20 @@ export default function PrivacyPolicyPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#080d18] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#1A202C] flex flex-col">
       <EmergencyBanner />
       <Navbar />
 
-      <main className="flex-1 py-16 px-6">
+      <main className="flex-1 py-14 px-6">
         <div className="mx-auto max-w-4xl space-y-8">
           <div className="text-center space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3.5 py-1 text-xs font-semibold text-cyan-300">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#C5DDD5] bg-[#ECF4F1] px-3 py-1 text-xs font-semibold text-[#1F5E4B]">
               <Lock size={13} /> Privacy &amp; Telemetry Policy
             </span>
-            <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-[#1A202C] sm:text-4xl">
               CyberShield Privacy Policy
             </h1>
-            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-300">
+            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#4A5568]">
               Last updated: {new Date().getFullYear()}. Learn how CyberShield protects your privacy, enforces per-scan GPS permission, and isolates personal scan and fraud report records.
             </p>
           </div>
@@ -68,15 +68,15 @@ export default function PrivacyPolicyPage() {
             {sections.map(({ icon: Icon, title, items }) => (
               <section
                 key={title}
-                className="rounded-2xl border border-white/10 bg-[#0f172a] p-6 sm:p-7 space-y-3"
+                className="rounded-lg border border-[#E2E4E9] bg-white p-6 sm:p-7 space-y-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="rounded-xl bg-cyan-400/10 p-2.5 text-cyan-400">
-                    <Icon size={20} />
+                  <div className="rounded-md border border-[#C5DDD5] bg-[#ECF4F1] p-2 text-[#1F5E4B]">
+                    <Icon size={18} />
                   </div>
-                  <h2 className="text-lg font-bold text-white">{title}</h2>
+                  <h2 className="text-lg font-semibold text-[#1A202C]">{title}</h2>
                 </div>
-                <ul className="space-y-2 text-sm text-slate-300 list-disc pl-5 leading-relaxed">
+                <ul className="space-y-2 text-sm text-[#4A5568] list-disc pl-5 leading-relaxed">
                   {items.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -85,13 +85,13 @@ export default function PrivacyPolicyPage() {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-5 flex items-start gap-3 text-xs text-amber-200">
-            <AlertTriangle size={18} className="text-amber-400 shrink-0 mt-0.5" />
+          <div className="rounded-lg border border-[#EED7B4] bg-[#FDF6EC] p-5 flex items-start gap-3 text-xs text-[#9A5B13]">
+            <AlertTriangle size={18} className="text-[#9A5B13] shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-amber-100">Need to report an active cyber financial scam?</p>
-              <p className="mt-1 text-amber-200/90 leading-relaxed">
-                CyberShield is not a replacement for law enforcement. Call <strong className="text-white">1930</strong> or submit an official complaint at{' '}
-                <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" className="underline text-cyan-300">
+              <p className="font-semibold text-[#1A202C]">Need to report an active cyber financial scam?</p>
+              <p className="mt-1 text-[#4A5568] leading-relaxed">
+                CyberShield is not a replacement for law enforcement. Call <strong className="text-[#1A202C]">1930</strong> or submit an official complaint at{' '}
+                <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" className="underline text-[#1F5E4B] font-medium">
                   cybercrime.gov.in
                 </a>
                 .
@@ -102,13 +102,13 @@ export default function PrivacyPolicyPage() {
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               to="/terms"
-              className="rounded-xl border border-slate-700 bg-slate-900/60 px-5 py-2.5 text-sm font-medium text-slate-200 hover:border-cyan-400/50 hover:text-white transition"
+              className="rounded-lg border border-[#CBD0D8] bg-white px-5 py-2.5 text-sm font-medium text-[#1A202C] hover:bg-[#F3F2EE] transition-colors"
             >
               Read Terms &amp; Conditions
             </Link>
             <Link
               to="/scanner"
-              className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300 transition"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#1F5E4B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#17493A] transition-colors"
             >
               Go to Scanner <ArrowRight size={15} />
             </Link>
@@ -120,4 +120,3 @@ export default function PrivacyPolicyPage() {
     </div>
   );
 }
-

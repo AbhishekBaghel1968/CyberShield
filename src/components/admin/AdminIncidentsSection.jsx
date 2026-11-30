@@ -246,26 +246,22 @@ export default function AdminIncidentsSection() {
     <div className="space-y-6">
       {/* Banner */}
       <div
-        className={`rounded-2xl border p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${
-          isDark
-            ? 'bg-gradient-to-r from-amber-950/35 via-rose-950/20 to-slate-900 border-amber-500/30'
-            : 'bg-gradient-to-r from-amber-50 via-rose-50 to-white border-amber-200'
-        }`}
+        className={`rounded-xl border p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${bgCard} ${border}`}
       >
         <div className="flex items-start gap-4">
           <div
-            className={`rounded-xl p-3 shrink-0 ${
-              isDark ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-100 text-amber-700'
+            className={`rounded-lg p-3 shrink-0 ${
+              isDark ? 'bg-[#2C2214] text-[#E6B87A]' : 'bg-[#FDF6EC] text-[#9A5B13]'
             }`}
           >
             <FileWarning size={24} />
           </div>
           <div>
             <span
-              className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+              className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-md border ${
                 isDark
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                  : 'bg-amber-100 text-amber-800 border-amber-300'
+                  ? 'bg-[#2C2214] text-[#E6B87A] border-[#543E1F]'
+                  : 'bg-[#FDF6EC] text-[#9A5B13] border-[#EED7B4]'
               }`}
             >
               Reported Fraud Locations · Separate Dataset
@@ -284,10 +280,10 @@ export default function AdminIncidentsSection() {
           type="button"
           onClick={fetchData}
           disabled={loading}
-          className={`p-2 rounded-xl border transition shrink-0 ${
+          className={`p-2 rounded-md border transition shrink-0 cursor-pointer ${
             isDark
-              ? 'border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white hover:bg-slate-800'
-              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+              ? 'border-[#2A2E35] bg-[#17191E] text-[#CBD5E1] hover:text-[#F1F3F5] hover:bg-[#23272F]'
+              : 'border-[#E2E4E9] bg-[#FAF9F6] text-[#4A5568] hover:bg-[#F3F2EE]'
           }`}
           title="Refresh fraud reports"
         >
@@ -332,7 +328,7 @@ export default function AdminIncidentsSection() {
       </div>
 
       {/* Filters */}
-      <div className={`rounded-2xl border p-4 space-y-3 ${bgCard} ${border}`}>
+      <div className={`rounded-xl border p-4 space-y-3 ${bgCard} ${border}`}>
         <div className="flex items-center gap-2 text-xs font-semibold">
           <Filter size={13} className={textMuted} />
           <span className={textPrimary}>Filter Reported Fraud Incidents</span>
@@ -344,8 +340,10 @@ export default function AdminIncidentsSection() {
             onChange={(e) => { setCityFilter(e.target.value); setPage(1); }}
             placeholder="City (e.g., Mumbai)"
             aria-label="Filter incidents by city"
-            className={`rounded-xl border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
-              isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-white border-slate-300 text-slate-800'
+            className={`rounded-md border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 ${
+              isDark
+                ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
             }`}
           />
           <input
@@ -354,16 +352,20 @@ export default function AdminIncidentsSection() {
             onChange={(e) => { setStateFilter(e.target.value); setPage(1); }}
             placeholder="State (e.g., Delhi)"
             aria-label="Filter incidents by state"
-            className={`rounded-xl border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
-              isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-white border-slate-300 text-slate-800'
+            className={`rounded-md border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 ${
+              isDark
+                ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
             }`}
           />
           <select
             value={categoryFilter}
             onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
             aria-label="Filter by fraud category"
-            className={`rounded-xl border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
-              isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-white border-slate-300 text-slate-800'
+            className={`rounded-md border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 ${
+              isDark
+                ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
             }`}
           >
             <option value="">All Fraud Categories</option>
@@ -375,8 +377,10 @@ export default function AdminIncidentsSection() {
             value={scanTypeFilter}
             onChange={(e) => { setScanTypeFilter(e.target.value); setPage(1); }}
             aria-label="Filter by linked scanner type"
-            className={`rounded-xl border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
-              isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-white border-slate-300 text-slate-800'
+            className={`rounded-md border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 ${
+              isDark
+                ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
             }`}
           >
             <option value="">All Scan Vectors</option>
@@ -390,8 +394,10 @@ export default function AdminIncidentsSection() {
             value={startDate}
             onChange={(e) => { setStartDate(e.target.value); setPage(1); }}
             aria-label="Incident start date"
-            className={`rounded-xl border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
-              isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-white border-slate-300 text-slate-800'
+            className={`rounded-md border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 ${
+              isDark
+                ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
             }`}
           />
           <input
@@ -399,8 +405,10 @@ export default function AdminIncidentsSection() {
             value={endDate}
             onChange={(e) => { setEndDate(e.target.value); setPage(1); }}
             aria-label="Incident end date"
-            className={`rounded-xl border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
-              isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-white border-slate-300 text-slate-800'
+            className={`rounded-md border px-3 py-1.5 text-xs focus:outline-none focus:ring-1 ${
+              isDark
+                ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
             }`}
           />
         </div>
@@ -408,7 +416,9 @@ export default function AdminIncidentsSection() {
           <button
             type="button"
             onClick={clearFilters}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-cyan-400 hover:text-cyan-300"
+            className={`inline-flex items-center gap-1 text-[11px] font-medium cursor-pointer ${
+              isDark ? 'text-[#84B8A5] hover:text-[#A3CCBD]' : 'text-[#1F5E4B] hover:text-[#17493A]'
+            }`}
           >
             <X size={12} /> Clear Filters
           </button>
@@ -423,7 +433,7 @@ export default function AdminIncidentsSection() {
       >
         <div
           ref={mapContainerRef}
-          className="h-72 w-full rounded-xl overflow-hidden border border-slate-800 relative z-0"
+          className={`h-72 w-full rounded-lg overflow-hidden border ${border} relative z-0`}
         />
       </AdminCard>
 
@@ -433,7 +443,13 @@ export default function AdminIncidentsSection() {
         subtitle={`${pagination.total} incident report(s) matching current filters`}
       >
         {error ? (
-          <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-4 text-xs text-rose-300">
+          <div
+            className={`rounded-lg border p-4 text-xs ${
+              isDark
+                ? 'border-[#6E2D2D] bg-[#2D1A1A] text-[#E88B8B]'
+                : 'border-[#EFC5C5] bg-[#FDF2F2] text-[#A62626]'
+            }`}
+          >
             {error}
           </div>
         ) : (
@@ -495,14 +511,24 @@ export default function AdminIncidentsSection() {
                         </span>
                       </td>
                       <td className="py-3 px-3">
-                        <span className="inline-block rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                        <span
+                          className={`inline-block rounded-md border px-2 py-0.5 text-[10px] font-semibold ${
+                            isDark
+                              ? 'border-[#543E1F] bg-[#2C2214] text-[#E6B87A]'
+                              : 'border-[#EED7B4] bg-[#FDF6EC] text-[#9A5B13]'
+                          }`}
+                        >
                           {inc.verificationLabel}
                         </span>
                       </td>
                       <td className="py-3 px-3">
                         {inc.linkedScan ? (
                           <div>
-                            <span className="font-mono text-cyan-400">
+                            <span
+                              className={`font-mono font-medium ${
+                                isDark ? 'text-[#84B8A5]' : 'text-[#1F5E4B]'
+                              }`}
+                            >
                               #{inc.linkedScan.id} · {inc.linkedScan.scanType?.toUpperCase()}
                             </span>
                             <div className={`text-[10px] ${textMuted}`}>
@@ -518,7 +544,11 @@ export default function AdminIncidentsSection() {
                           <button
                             type="button"
                             onClick={() => handleLocateIncident(inc)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-cyan-400 hover:border-cyan-400/50"
+                            className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
+                              isDark
+                                ? 'border-[#2A2E35] bg-[#17191E] text-[#84B8A5] hover:border-[#84B8A5]/50'
+                                : 'border-[#CBD0D8] bg-[#FAF9F6] text-[#1F5E4B] hover:bg-[#ECF4F1] hover:border-[#C5DDD5]'
+                            }`}
                           >
                             <Crosshair size={12} /> Pin
                           </button>
@@ -544,7 +574,11 @@ export default function AdminIncidentsSection() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="p-1.5 rounded-lg border border-slate-700 disabled:opacity-40"
+                className={`p-1.5 rounded-md border transition disabled:opacity-40 cursor-pointer ${
+                  isDark
+                    ? 'border-[#2A2E35] bg-[#17191E] text-[#CBD5E1] hover:bg-[#23272F]'
+                    : 'border-[#E2E4E9] bg-white text-[#4A5568] hover:bg-[#F3F2EE]'
+                }`}
               >
                 <ChevronLeft size={14} />
               </button>
@@ -552,7 +586,11 @@ export default function AdminIncidentsSection() {
                 type="button"
                 disabled={page >= pagination.totalPages}
                 onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                className="p-1.5 rounded-lg border border-slate-700 disabled:opacity-40"
+                className={`p-1.5 rounded-md border transition disabled:opacity-40 cursor-pointer ${
+                  isDark
+                    ? 'border-[#2A2E35] bg-[#17191E] text-[#CBD5E1] hover:bg-[#23272F]'
+                    : 'border-[#E2E4E9] bg-white text-[#4A5568] hover:bg-[#F3F2EE]'
+                }`}
               >
                 <ChevronRight size={14} />
               </button>

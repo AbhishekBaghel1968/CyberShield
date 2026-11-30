@@ -67,7 +67,7 @@ export default function AdminSidebar({
       {/* Mobile Backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-black/45 lg:hidden transition-opacity"
           onClick={onCloseSidebar}
           aria-hidden="true"
         />
@@ -87,20 +87,22 @@ export default function AdminSidebar({
             title="CyberShield Digital Safety Platform"
           >
             <div
-              className={`rounded-xl p-2 shrink-0 ${
-                isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-blue-600/10 text-blue-600'
+              className={`rounded-lg border p-2 shrink-0 ${
+                isDark ? 'border-[#2F6E59] bg-[#1F5E4B]/20 text-[#84B8A5]' : 'border-[#C5DDD5] bg-[#ECF4F1] text-[#1F5E4B]'
               }`}
             >
-              <ShieldCheck size={22} />
+              <ShieldCheck size={20} />
             </div>
 
             {!collapsed && (
               <div className="min-w-0 transition-opacity">
                 <div className="flex items-center gap-1.5">
-                  <span className={`font-bold text-sm tracking-wide ${textPrimary}`}>
-                    Cyber<span className={isDark ? 'text-emerald-400' : 'text-blue-600'}>Shield</span>
+                  <span className={`font-bold text-sm tracking-tight ${textPrimary}`}>
+                    Cyber<span className={isDark ? 'text-[#84B8A5]' : 'text-[#1F5E4B]'}>Shield</span>
                   </span>
-                  <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                  <span className={`text-[10px] font-bold uppercase px-1.5 py-0.2 rounded border ${
+                    isDark ? 'bg-[#A62626]/20 text-[#E59292] border-[#8C2828]' : 'bg-[#FDF2F2] text-[#A62626] border-[#EFC5C5]'
+                  }`}>
                     Admin
                   </span>
                 </div>
@@ -116,14 +118,14 @@ export default function AdminSidebar({
             type="button"
             onClick={onCloseSidebar}
             aria-label="Close sidebar"
-            className="p-1 rounded-lg text-slate-400 hover:text-white lg:hidden"
+            className={`p-1 rounded-md lg:hidden ${textMuted}`}
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Navigation List */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5 scrollbar-none" aria-label="Admin Sections">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1 scrollbar-none" aria-label="Admin Sections">
           {ADMIN_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -138,26 +140,26 @@ export default function AdminSidebar({
                   onCloseSidebar();
                 }}
                 title={collapsed ? item.label : undefined}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all group ${
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold transition-colors group ${
                   isActive
                     ? isDark
-                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.15)]'
-                      : 'bg-blue-600 text-white shadow-sm'
+                      ? 'bg-[#1F5E4B]/25 text-[#84B8A5] border border-[#2F6E59]'
+                      : 'bg-[#1F5E4B] text-white'
                     : isDark
-                    ? 'text-slate-400 hover:bg-white/5 hover:text-slate-100'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'text-[#9CA3AF] hover:bg-[#22262C] hover:text-[#F3F4F6]'
+                    : 'text-[#4A5568] hover:bg-white hover:text-[#1A202C]'
                 } ${collapsed ? 'justify-center px-2' : ''}`}
               >
                 <Icon
-                  size={18}
-                  className={`shrink-0 transition-transform group-hover:scale-110 ${
+                  size={17}
+                  className={`shrink-0 ${
                     isActive
                       ? isDark
-                        ? 'text-emerald-400'
+                        ? 'text-[#84B8A5]'
                         : 'text-white'
                       : isDark
-                      ? 'text-slate-400 group-hover:text-emerald-400'
-                      : 'text-slate-500 group-hover:text-blue-600'
+                      ? 'text-[#9CA3AF] group-hover:text-[#F3F4F6]'
+                      : 'text-[#6B7280] group-hover:text-[#1F5E4B]'
                   }`}
                 />
 
@@ -166,10 +168,10 @@ export default function AdminSidebar({
                     <span className="truncate">{item.label}</span>
                     {item.badge && (
                       <span
-                        className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border shrink-0 ${
+                        className={`text-[9px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${
                           isDark
-                            ? 'bg-amber-400/10 text-amber-300 border-amber-400/20'
-                            : 'bg-blue-100 text-blue-700 border-blue-200'
+                            ? 'bg-[#9A5B13]/20 text-[#E0AF6F] border-[#8A5415]'
+                            : 'bg-[#EEF3F9] text-[#2B4C7E] border-[#C8D7EA]'
                         }`}
                       >
                         {item.badge}
@@ -186,11 +188,11 @@ export default function AdminSidebar({
         <div className={`border-t ${border} p-3 space-y-2`}>
           {/* Admin User Info */}
           {!collapsed ? (
-            <div className={`p-2.5 rounded-xl border ${border} bg-black/10 flex items-center justify-between gap-2.5`}>
+            <div className={`p-2.5 rounded-lg border ${border} ${isDark ? 'bg-[#1B1E23]' : 'bg-white'} flex items-center justify-between gap-2.5`}>
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
-                  className={`h-8 w-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
-                    isDark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-blue-100 text-blue-700'
+                  className={`h-8 w-8 rounded-md border flex items-center justify-center font-bold text-xs shrink-0 ${
+                    isDark ? 'border-[#2F6E59] bg-[#1F5E4B]/20 text-[#84B8A5]' : 'border-[#C5DDD5] bg-[#ECF4F1] text-[#1F5E4B]'
                   }`}
                 >
                   {initial}
@@ -210,7 +212,7 @@ export default function AdminSidebar({
                 type="button"
                 onClick={toggleTheme}
                 title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white transition"
+                className={`p-1.5 rounded-md ${textMuted} hover:${textPrimary} transition-colors`}
               >
                 {isDark ? <Sun size={14} /> : <Moon size={14} />}
               </button>
@@ -221,7 +223,7 @@ export default function AdminSidebar({
                 type="button"
                 onClick={toggleTheme}
                 title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-                className="p-2 rounded-xl text-slate-400 hover:text-white transition"
+                className={`p-2 rounded-lg ${textMuted} transition-colors`}
               >
                 {isDark ? <Sun size={16} /> : <Moon size={16} />}
               </button>
@@ -233,8 +235,8 @@ export default function AdminSidebar({
             type="button"
             onClick={onToggleCollapse}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={`hidden lg:flex w-full items-center justify-center gap-2 py-1.5 rounded-lg text-[11px] font-medium transition ${
-              isDark ? 'text-slate-400 hover:bg-white/5 hover:text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+            className={`hidden lg:flex w-full items-center justify-center gap-2 py-1.5 rounded-md text-[11px] font-medium transition-colors ${
+              isDark ? 'text-[#9CA3AF] hover:bg-[#22262C] hover:text-[#F3F4F6]' : 'text-[#4A5568] hover:bg-white hover:text-[#1A202C]'
             }`}
           >
             {collapsed ? <ChevronRight size={14} /> : (
@@ -251,7 +253,9 @@ export default function AdminSidebar({
             id="admin-sidebar-logout"
             onClick={logout}
             title="Sign Out"
-            className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition ${
+            className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+              isDark ? 'text-[#E59292] hover:bg-[#A62626]/15' : 'text-[#A62626] hover:bg-[#FDF2F2]'
+            } ${
               collapsed ? 'justify-center px-2' : ''
             }`}
           >

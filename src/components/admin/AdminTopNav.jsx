@@ -72,7 +72,7 @@ export default function AdminTopNav({
 
   return (
     <header
-      className={`sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b ${border} ${bgSecondary} px-4 lg:px-8 transition-colors`}
+      className={`sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b ${border} ${isDark ? 'bg-[#1B1E23]' : 'bg-white'} px-4 lg:px-8 transition-colors`}
     >
       {/* Left side: Hamburger button + Section Title */}
       <div className="flex items-center gap-3">
@@ -80,7 +80,7 @@ export default function AdminTopNav({
           type="button"
           onClick={onOpenSidebar}
           aria-label="Open mobile navigation"
-          className="p-2 rounded-xl text-slate-400 hover:text-white lg:hidden border border-inherit"
+          className={`p-2 rounded-lg ${textMuted} hover:${textPrimary} lg:hidden border ${border}`}
         >
           <Menu size={18} />
         </button>
@@ -92,10 +92,10 @@ export default function AdminTopNav({
             </h1>
             {currentItem.badge && (
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                   isDark
-                    ? 'bg-amber-400/10 text-amber-300 border-amber-400/20'
-                    : 'bg-blue-100 text-blue-700 border-blue-200'
+                    ? 'bg-[#9A5B13]/20 text-[#E0AF6F] border-[#8A5415]'
+                    : 'bg-[#EEF3F9] text-[#2B4C7E] border-[#C8D7EA]'
                 }`}
               >
                 {currentItem.badge}
@@ -113,10 +113,14 @@ export default function AdminTopNav({
         {/* Real Dynamic System Online Pill */}
         {healthStatus === 'connected' && (
           <div
-            title="Backend API and MySQL database connection operational"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+            title="Backend API and MongoDB database connection operational"
+            className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold border ${
+              isDark
+                ? 'bg-[#1F5E4B]/20 text-[#84B8A5] border-[#2F6E59]'
+                : 'bg-[#EEF7F1] text-[#1F6E43] border-[#C6E2D1]'
+            }`}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className={`h-1.5 w-1.5 rounded-full ${isDark ? 'bg-[#84B8A5]' : 'bg-[#1F6E43]'}`} />
             <span>API & DB Online</span>
           </div>
         )}
@@ -124,19 +128,19 @@ export default function AdminTopNav({
         {healthStatus === 'db_outage' && (
           <div
             title="Backend API is running, but database connection is unavailable"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold bg-[#FDF6EC] text-[#9A5B13] border border-[#EED7B4]"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#9A5B13]" />
             <span>DB Outage</span>
           </div>
         )}
 
         {healthStatus === 'offline' && (
           <div
-            title="Backend Express API unreachable on port 5000"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20"
+            title="Backend Express API unreachable"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold bg-[#FDF2F2] text-[#A62626] border border-[#EFC5C5]"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#A62626]" />
             <span>API Offline</span>
           </div>
         )}
@@ -147,10 +151,10 @@ export default function AdminTopNav({
             type="button"
             onClick={handleRefreshClick}
             title="Refresh dashboard data and verify API health"
-            className={`p-2 rounded-xl border border-inherit transition ${
+            className={`p-2 rounded-lg border ${border} transition-colors ${
               isDark
-                ? 'text-slate-300 hover:text-white hover:bg-white/5'
-                : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+                ? 'text-[#CBD5E1] hover:text-white hover:bg-[#22262C]'
+                : 'text-[#4A5568] hover:text-[#1A202C] hover:bg-[#F3F2EE]'
             }`}
           >
             <RotateCcw size={15} className={refreshing ? 'animate-spin' : ''} />
@@ -163,32 +167,32 @@ export default function AdminTopNav({
           id="admin-theme-toggle"
           onClick={toggleTheme}
           title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-inherit transition ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border ${border} transition-colors ${
             isDark
-              ? 'text-slate-300 hover:text-white hover:bg-white/5'
-              : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+              ? 'text-[#CBD5E1] hover:text-white hover:bg-[#22262C]'
+              : 'text-[#4A5568] hover:text-[#1A202C] hover:bg-[#F3F2EE]'
           }`}
         >
           {isDark ? (
             <>
-              <Sun size={14} className="text-amber-400" />
+              <Sun size={14} className="text-[#E0AF6F]" />
               <span className="hidden md:inline">Light</span>
             </>
           ) : (
             <>
-              <Moon size={14} className="text-blue-600" />
+              <Moon size={14} className="text-[#1F5E4B]" />
               <span className="hidden md:inline">Dark</span>
             </>
           )}
         </button>
 
         {/* Admin Badge Pill */}
-        <div className="flex items-center gap-2 pl-1 border-l border-inherit">
+        <div className={`flex items-center gap-2 pl-2 border-l ${border}`}>
           <div
-            className={`h-8 w-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
+            className={`h-8 w-8 rounded-md flex items-center justify-center font-bold text-xs shrink-0 border ${
               isDark
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                : 'bg-blue-600 text-white'
+                ? 'bg-[#1F5E4B]/20 text-[#84B8A5] border-[#2F6E59]'
+                : 'bg-[#ECF4F1] text-[#1F5E4B] border-[#C5DDD5]'
             }`}
           >
             {initial}
@@ -197,7 +201,7 @@ export default function AdminTopNav({
             <p className={`text-xs font-semibold leading-tight ${textPrimary}`}>
               {user?.name || 'Admin'}
             </p>
-            <p className="text-[10px] text-rose-400 font-semibold leading-none">
+            <p className={`text-[10px] font-semibold leading-none ${isDark ? 'text-[#E59292]' : 'text-[#A62626]'}`}>
               Super Admin
             </p>
           </div>

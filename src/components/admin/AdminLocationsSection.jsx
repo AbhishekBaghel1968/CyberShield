@@ -524,32 +524,28 @@ export default function AdminLocationsSection() {
     <div className="space-y-6">
       {/* Header Banner */}
       <div
-        className={`rounded-2xl border p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${
-          isDark
-            ? 'bg-gradient-to-r from-emerald-950/40 via-cyan-950/20 to-slate-900 border-emerald-500/30'
-            : 'bg-gradient-to-r from-blue-50 via-cyan-50 to-white border-blue-200'
-        }`}
+        className={`rounded-xl border p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${bgCard} ${border}`}
       >
         <div className="flex items-start gap-4">
           <div
-            className={`rounded-xl p-3 shrink-0 ${
-              isDark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-blue-100 text-blue-600'
+            className={`rounded-lg p-3 shrink-0 ${
+              isDark ? 'bg-[#1F5E4B]/20 text-[#84B8A5]' : 'bg-[#ECF4F1] text-[#1F5E4B]'
             }`}
           >
-            <Compass size={24} className="animate-spin-slow" />
+            <Compass size={24} />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span
-                className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-md border ${
                   isDark
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                    : 'bg-blue-100 text-blue-700 border-blue-300'
+                    ? 'bg-[#1F5E4B]/20 text-[#84B8A5] border-[#2E4D42]'
+                    : 'bg-[#ECF4F1] text-[#1F5E4B] border-[#C5DDD5]'
                 }`}
               >
                 Verified Scan Locations
               </span>
-              <span className="text-xs text-slate-400">User Scan-Time Coordinates</span>
+              <span className={`text-xs ${textMuted}`}>User Scan-Time Coordinates</span>
             </div>
             <h3 className={`text-lg font-bold mt-1 ${textPrimary}`}>
               Device Scan Locations &amp; Geospatial Telemetry
@@ -561,17 +557,23 @@ export default function AdminLocationsSection() {
         </div>
 
         <div className="shrink-0 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-            <Radio size={12} className="animate-pulse" /> Live Telemetry
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border ${
+              isDark
+                ? 'bg-[#1F5E4B]/20 text-[#84B8A5] border-[#2E4D42]'
+                : 'bg-[#ECF4F1] text-[#1F5E4B] border-[#C5DDD5]'
+            }`}
+          >
+            <Radio size={12} /> Live Telemetry
           </span>
           <button
             type="button"
             onClick={fetchData}
             disabled={loading}
-            className={`p-2 rounded-xl border transition ${
+            className={`p-2 rounded-md border transition cursor-pointer ${
               isDark
-                ? 'border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white hover:bg-slate-800'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                ? 'border-[#2A2E35] bg-[#17191E] text-[#CBD5E1] hover:text-[#F1F3F5] hover:bg-[#23272F]'
+                : 'border-[#E2E4E9] bg-[#FAF9F6] text-[#4A5568] hover:bg-[#F3F2EE]'
             }`}
             title="Refresh locations"
           >
@@ -655,7 +657,7 @@ export default function AdminLocationsSection() {
 
       {/* Filter Toolbar */}
       <div
-        className={`rounded-2xl border p-4 flex flex-col gap-3 ${bgCard} ${border}`}
+        className={`rounded-xl border p-4 flex flex-col gap-3 ${bgCard} ${border}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -669,10 +671,10 @@ export default function AdminLocationsSection() {
                   setPage(1);
                 }}
                 aria-label="Filter by Source"
-                className={`rounded-xl border px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
+                className={`rounded-md border px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-1 ${
                   isDark
-                    ? 'bg-slate-900 border-slate-700 text-slate-200'
-                    : 'bg-white border-slate-300 text-slate-800'
+                    ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                    : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
                 }`}
               >
                 <option value="">All Sources</option>
@@ -689,10 +691,10 @@ export default function AdminLocationsSection() {
                 setPage(1);
               }}
               aria-label="Filter by Risk Category"
-              className={`rounded-xl border px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
+              className={`rounded-md border px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-1 ${
                 isDark
-                  ? 'bg-slate-900 border-slate-700 text-slate-200'
-                  : 'bg-white border-slate-300 text-slate-800'
+                  ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                  : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
               }`}
             >
               <option value="">All Threat Risks</option>
@@ -709,10 +711,10 @@ export default function AdminLocationsSection() {
                 setPage(1);
               }}
               aria-label="Filter by Timeframe"
-              className={`rounded-xl border px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
+              className={`rounded-md border px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-1 ${
                 isDark
-                  ? 'bg-slate-900 border-slate-700 text-slate-200'
-                  : 'bg-white border-slate-300 text-slate-800'
+                  ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                  : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
               }`}
             >
               <option value="">All Time</option>
@@ -729,10 +731,10 @@ export default function AdminLocationsSection() {
                 setPage(1);
               }}
               aria-label="Filter by Scanner Type"
-              className={`rounded-xl border px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
+              className={`rounded-md border px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-1 ${
                 isDark
-                  ? 'bg-slate-900 border-slate-700 text-slate-200'
-                  : 'bg-white border-slate-300 text-slate-800'
+                  ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                  : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
               }`}
             >
               <option value="">All Scan Vectors</option>
@@ -748,10 +750,10 @@ export default function AdminLocationsSection() {
               onChange={(e) => { setCityFilter(e.target.value); setPage(1); }}
               placeholder="City"
               aria-label="Filter locations by city"
-              className={`w-28 rounded-xl border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
+              className={`w-28 rounded-md border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 ${
                 isDark
-                  ? 'bg-slate-900 border-slate-700 text-slate-200'
-                  : 'bg-white border-slate-300 text-slate-800'
+                  ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                  : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
               }`}
             />
             <input
@@ -760,10 +762,10 @@ export default function AdminLocationsSection() {
               onChange={(e) => { setStateFilter(e.target.value); setPage(1); }}
               placeholder="State"
               aria-label="Filter locations by state"
-              className={`w-28 rounded-xl border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
+              className={`w-28 rounded-md border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 ${
                 isDark
-                  ? 'bg-slate-900 border-slate-700 text-slate-200'
-                  : 'bg-white border-slate-300 text-slate-800'
+                  ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                  : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
               }`}
             />
             <input
@@ -771,10 +773,10 @@ export default function AdminLocationsSection() {
               value={startDateFilter}
               onChange={(e) => { setStartDateFilter(e.target.value); setPage(1); }}
               aria-label="Start Date"
-              className={`rounded-xl border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
+              className={`rounded-md border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 ${
                 isDark
-                  ? 'bg-slate-900 border-slate-700 text-slate-200'
-                  : 'bg-white border-slate-300 text-slate-800'
+                  ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                  : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
               }`}
             />
             <input
@@ -782,10 +784,10 @@ export default function AdminLocationsSection() {
               value={endDateFilter}
               onChange={(e) => { setEndDateFilter(e.target.value); setPage(1); }}
               aria-label="End Date"
-              className={`rounded-xl border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400 ${
+              className={`rounded-md border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 ${
                 isDark
-                  ? 'bg-slate-900 border-slate-700 text-slate-200'
-                  : 'bg-white border-slate-300 text-slate-800'
+                  ? 'bg-[#141619] border-[#2A2E35] text-[#F1F3F5] focus:ring-[#84B8A5]'
+                  : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:ring-[#1F5E4B]'
               }`}
             />
           </div>
@@ -793,15 +795,15 @@ export default function AdminLocationsSection() {
           {/* Legend */}
           <div className="flex items-center gap-3 text-[11px]">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-500 shadow-[0_0_6px_#f43f5e]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#C53030]" />
               <span className={textMuted}>High Risk</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-500 shadow-[0_0_6px_#f59e0b]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#B7791F]" />
               <span className={textMuted}>Suspicious</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#1F6E43]" />
               <span className={textMuted}>Low Risk</span>
             </span>
           </div>
@@ -815,7 +817,11 @@ export default function AdminLocationsSection() {
               <button
                 type="button"
                 onClick={() => { setSourceFilter(''); setPage(1); }}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition cursor-pointer"
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border transition cursor-pointer ${
+                  isDark
+                    ? 'bg-[#1F5E4B]/20 text-[#84B8A5] border-[#2E4D42] hover:bg-[#1F5E4B]/30'
+                    : 'bg-[#ECF4F1] text-[#1F5E4B] border-[#C5DDD5] hover:bg-[#E0ECE7]'
+                }`}
                 title="Remove source filter"
               >
                 Source: {sourceFilter === 'GPS' ? 'GPS Primary' : 'Geo-IP Historical'}
@@ -826,7 +832,11 @@ export default function AdminLocationsSection() {
               <button
                 type="button"
                 onClick={() => { setRiskFilter(''); setPage(1); }}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition cursor-pointer"
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border transition cursor-pointer ${
+                  isDark
+                    ? 'bg-[#2D1A1A] text-[#E88B8B] border-[#6E2D2D] hover:bg-[#3A2222]'
+                    : 'bg-[#FDF2F2] text-[#A62626] border-[#EFC5C5] hover:bg-[#FCE8E8]'
+                }`}
                 title="Remove risk filter"
               >
                 Risk: {riskFilter}
@@ -837,19 +847,35 @@ export default function AdminLocationsSection() {
               <button
                 type="button"
                 onClick={() => { setScanTypeFilter(''); setPage(1); }}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-violet-500/15 text-violet-300 border border-violet-500/30 hover:bg-violet-500/25 transition cursor-pointer"
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border transition cursor-pointer ${
+                  isDark
+                    ? 'bg-[#1D283A] text-[#8FB3E8] border-[#2D3F5C] hover:bg-[#253349]'
+                    : 'bg-[#EDF2F9] text-[#2B4C7E] border-[#C5D4E8] hover:bg-[#E2EAF5]'
+                }`}
               >
                 Vector: {scanTypeFilter.toUpperCase()}
                 <X size={11} />
               </button>
             )}
             {cityFilter && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-700 text-slate-200">
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border ${
+                  isDark
+                    ? 'bg-[#17191E] text-[#CBD5E1] border-[#2A2E35]'
+                    : 'bg-[#F3F2EE] text-[#4A5568] border-[#E2E4E9]'
+                }`}
+              >
                 City: {cityFilter}
               </span>
             )}
             {stateFilter && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-700 text-slate-200">
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border ${
+                  isDark
+                    ? 'bg-[#17191E] text-[#CBD5E1] border-[#2A2E35]'
+                    : 'bg-[#F3F2EE] text-[#4A5568] border-[#E2E4E9]'
+                }`}
+              >
                 State: {stateFilter}
               </span>
             )}
@@ -857,7 +883,11 @@ export default function AdminLocationsSection() {
               <button
                 type="button"
                 onClick={() => { setPeriodFilter(''); setPage(1); }}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30 hover:bg-blue-500/25 transition cursor-pointer"
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border transition cursor-pointer ${
+                  isDark
+                    ? 'bg-[#1D283A] text-[#8FB3E8] border-[#2D3F5C] hover:bg-[#253349]'
+                    : 'bg-[#EDF2F9] text-[#2B4C7E] border-[#C5D4E8] hover:bg-[#E2EAF5]'
+                }`}
                 title="Remove period filter"
               >
                 Period: {periodFilter}
@@ -877,7 +907,9 @@ export default function AdminLocationsSection() {
                 setPeriodFilter('');
                 setPage(1);
               }}
-              className={`text-[11px] font-medium underline ml-1 transition cursor-pointer ${textMuted} hover:text-white`}
+              className={`text-[11px] font-medium underline ml-1 transition cursor-pointer ${textMuted} ${
+                isDark ? 'hover:text-[#F1F3F5]' : 'hover:text-[#1A202C]'
+              }`}
             >
               Clear All Filters
             </button>
@@ -889,12 +921,18 @@ export default function AdminLocationsSection() {
       <AdminCard header="Geospatial Threat Map" titleIcon={MapPin}>
         <div className="space-y-3">
           {error && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300 flex items-center justify-between">
+            <div
+              className={`rounded-lg border p-3 text-xs flex items-center justify-between ${
+                isDark
+                  ? 'border-[#6E2D2D] bg-[#2D1A1A] text-[#E88B8B]'
+                  : 'border-[#EFC5C5] bg-[#FDF2F2] text-[#A62626]'
+              }`}
+            >
               <span>{error}</span>
               <button
                 type="button"
                 onClick={fetchData}
-                className="underline hover:text-white"
+                className="underline cursor-pointer"
               >
                 Retry
               </button>
@@ -902,7 +940,7 @@ export default function AdminLocationsSection() {
           )}
 
           <div
-            className={`relative w-full h-[460px] min-h-[460px] rounded-2xl overflow-hidden border ${border}`}
+            className={`relative w-full h-[460px] min-h-[460px] rounded-xl overflow-hidden border ${border}`}
             style={{ height: '460px', minHeight: '460px' }}
           >
             {/* Map Container DOM */}
@@ -920,10 +958,10 @@ export default function AdminLocationsSection() {
 
             {/* Map Layer Switcher (Top-Right) */}
             <div
-              className={`absolute top-3 right-3 z-[1000] flex items-center p-1 rounded-xl border shadow-lg backdrop-blur-md transition ${
+              className={`absolute top-3 right-3 z-[1000] flex items-center p-1 rounded-lg border shadow-sm transition ${
                 isDark
-                  ? 'bg-slate-900/90 border-slate-700/80 text-slate-300 shadow-black/40'
-                  : 'bg-white/95 border-slate-200/90 text-slate-700 shadow-slate-300/40'
+                  ? 'bg-[#1B1E23] border-[#2A2E35] text-[#CBD5E1]'
+                  : 'bg-[#FFFFFF] border-[#CBD0D8] text-[#4A5568]'
               }`}
               role="group"
               aria-label="Map Layer Switcher"
@@ -931,12 +969,12 @@ export default function AdminLocationsSection() {
               <button
                 type="button"
                 onClick={() => setMapLayer('street')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
                   mapLayer === 'street'
-                    ? 'bg-cyan-500 text-white shadow-sm'
+                    ? 'bg-[#1F5E4B] text-white'
                     : isDark
-                    ? 'hover:text-white hover:bg-slate-800/70'
-                    : 'hover:text-slate-900 hover:bg-slate-100'
+                    ? 'hover:text-[#F1F3F5] hover:bg-[#23272F]'
+                    : 'hover:text-[#1A202C] hover:bg-[#F3F2EE]'
                 }`}
                 title="Street Map (Consistent English labels, roads & boundaries)"
               >
@@ -947,12 +985,12 @@ export default function AdminLocationsSection() {
               <button
                 type="button"
                 onClick={() => setMapLayer('satellite')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
                   mapLayer === 'satellite'
-                    ? 'bg-cyan-500 text-white shadow-sm'
+                    ? 'bg-[#1F5E4B] text-white'
                     : isDark
-                    ? 'hover:text-white hover:bg-slate-800/70'
-                    : 'hover:text-slate-900 hover:bg-slate-100'
+                    ? 'hover:text-[#F1F3F5] hover:bg-[#23272F]'
+                    : 'hover:text-[#1A202C] hover:bg-[#F3F2EE]'
                 }`}
                 title="Satellite Map (Sub-meter true aerial photography)"
               >
@@ -963,12 +1001,12 @@ export default function AdminLocationsSection() {
               <button
                 type="button"
                 onClick={() => setMapLayer('hybrid')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
                   mapLayer === 'hybrid'
-                    ? 'bg-cyan-500 text-white shadow-sm'
+                    ? 'bg-[#1F5E4B] text-white'
                     : isDark
-                    ? 'hover:text-white hover:bg-slate-800/70'
-                    : 'hover:text-slate-900 hover:bg-slate-100'
+                    ? 'hover:text-[#F1F3F5] hover:bg-[#23272F]'
+                    : 'hover:text-[#1A202C] hover:bg-[#F3F2EE]'
                 }`}
                 title="Hybrid Map (Satellite imagery + English roads & borders)"
               >
@@ -979,12 +1017,18 @@ export default function AdminLocationsSection() {
 
             {/* Tile Warning Banner if applicable */}
             {tileWarning && (
-              <div className="absolute top-14 right-3 z-[1000] max-w-xs px-3 py-1.5 rounded-lg text-[11px] bg-amber-500/20 text-amber-200 border border-amber-500/40 backdrop-blur-md flex items-center justify-between gap-2 shadow-lg">
+              <div
+                className={`absolute top-14 right-3 z-[1000] max-w-xs px-3 py-1.5 rounded-md text-[11px] border flex items-center justify-between gap-2 shadow-sm ${
+                  isDark
+                    ? 'bg-[#2C2214] text-[#E6B87A] border-[#543E1F]'
+                    : 'bg-[#FDF6EC] text-[#9A5B13] border-[#EED7B4]'
+                }`}
+              >
                 <span>{tileWarning}</span>
                 <button
                   type="button"
                   onClick={() => setTileWarning(null)}
-                  className="text-amber-200 hover:text-white cursor-pointer"
+                  className="hover:opacity-75 cursor-pointer"
                   title="Dismiss warning"
                 >
                   <X size={12} />
@@ -994,10 +1038,14 @@ export default function AdminLocationsSection() {
 
             {/* Empty state overlay on map */}
             {!loading && locations.length === 0 && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/50 backdrop-blur-xs text-center p-6">
-                <MapPin size={36} className="text-slate-500 mb-2" />
-                <h4 className="text-sm font-semibold text-white">No Geolocated Scans Found</h4>
-                <p className="text-xs text-slate-300 max-w-sm mt-1">
+              <div
+                className={`absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-6 ${
+                  isDark ? 'bg-[#141619]/85' : 'bg-[#FAF9F6]/90'
+                }`}
+              >
+                <MapPin size={36} className={`mb-2 ${textMuted}`} />
+                <h4 className={`text-sm font-semibold ${textPrimary}`}>No Geolocated Scans Found</h4>
+                <p className={`text-xs max-w-sm mt-1 ${textMuted}`}>
                   There are no scan origin records matching the selected filters. Scans with user consent will appear here.
                 </p>
               </div>
@@ -1021,17 +1069,22 @@ export default function AdminLocationsSection() {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/40">
+            <tbody className={`divide-y ${isDark ? 'divide-[#2A2E35]' : 'divide-[#E2E4E9]'}`}>
               {loading && locations.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400">
-                    <RefreshCw size={20} className="animate-spin mx-auto mb-2 text-cyan-400" />
+                  <td colSpan={7} className={`py-8 text-center ${textMuted}`}>
+                    <RefreshCw
+                      size={20}
+                      className={`animate-spin mx-auto mb-2 ${
+                        isDark ? 'text-[#84B8A5]' : 'text-[#1F5E4B]'
+                      }`}
+                    />
                     Loading telemetry markers...
                   </td>
                 </tr>
               ) : locations.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-500">
+                  <td colSpan={7} className={`py-8 text-center ${textMuted}`}>
                     No scan location records available.
                   </td>
                 </tr>
@@ -1043,7 +1096,9 @@ export default function AdminLocationsSection() {
                   return (
                     <tr
                       key={row.id}
-                      className={`transition hover:${isDark ? 'bg-white/5' : 'bg-slate-50'}`}
+                      className={`transition ${
+                        isDark ? 'hover:bg-white/[0.03]' : 'hover:bg-[#FAF9F6]'
+                      }`}
                     >
                       {/* Scan ID & Type */}
                       <td className="py-3 px-4">
@@ -1054,8 +1109,8 @@ export default function AdminLocationsSection() {
                           <span
                             className={`text-[10px] font-bold px-1.5 py-0.5 rounded border uppercase ${
                               isDark
-                                ? 'bg-slate-800 text-slate-300 border-slate-700'
-                                : 'bg-slate-100 text-slate-700 border-slate-200'
+                                ? 'bg-[#17191E] text-[#CBD5E1] border-[#2A2E35]'
+                                : 'bg-[#F3F2EE] text-[#4A5568] border-[#E2E4E9]'
                             }`}
                           >
                             {row.scanType}
@@ -1066,10 +1121,14 @@ export default function AdminLocationsSection() {
                       {/* Source */}
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-semibold border ${
                             row.source === 'GPS'
-                              ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
-                              : 'bg-blue-500/15 text-blue-300 border-blue-500/30'
+                              ? isDark
+                                ? 'bg-[#1F5E4B]/20 text-[#84B8A5] border-[#2E4D42]'
+                                : 'bg-[#ECF4F1] text-[#1F5E4B] border-[#C5DDD5]'
+                              : isDark
+                              ? 'bg-[#1D283A] text-[#8FB3E8] border-[#2D3F5C]'
+                              : 'bg-[#EDF2F9] text-[#2B4C7E] border-[#C5D4E8]'
                           }`}
                         >
                           {row.source === 'GPS' ? <Satellite size={11} /> : <Globe size={11} />}
@@ -1105,12 +1164,18 @@ export default function AdminLocationsSection() {
                       {/* Risk */}
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
                             isHighRisk
-                              ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                              ? isDark
+                                ? 'bg-[#2D1A1A] text-[#E88B8B] border-[#6E2D2D]'
+                                : 'bg-[#FDF2F2] text-[#A62626] border-[#EFC5C5]'
                               : isSuspicious
-                              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                              : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                              ? isDark
+                                ? 'bg-[#2C2214] text-[#E6B87A] border-[#543E1F]'
+                                : 'bg-[#FDF6EC] text-[#9A5B13] border-[#EED7B4]'
+                              : isDark
+                              ? 'bg-[#172B22] text-[#6FC195] border-[#284D3C]'
+                              : 'bg-[#EEF7F1] text-[#1F6E43] border-[#C6E2D1]'
                           }`}
                         >
                           {row.riskScore}/100 • {row.riskCategory}
@@ -1129,10 +1194,10 @@ export default function AdminLocationsSection() {
                         <button
                           type="button"
                           onClick={() => handleLocateMarker(row)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium transition border ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium transition border cursor-pointer ${
                             isDark
-                              ? 'border-slate-700 bg-slate-800 text-cyan-400 hover:bg-cyan-500/20 hover:border-cyan-500/40'
-                              : 'border-slate-300 bg-white text-blue-600 hover:bg-blue-50'
+                              ? 'border-[#2A2E35] bg-[#17191E] text-[#84B8A5] hover:border-[#84B8A5]/50'
+                              : 'border-[#CBD0D8] bg-[#FAF9F6] text-[#1F5E4B] hover:bg-[#ECF4F1] hover:border-[#C5DDD5]'
                           }`}
                         >
                           <Crosshair size={12} /> Locate
@@ -1159,10 +1224,10 @@ export default function AdminLocationsSection() {
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className={`p-1.5 rounded-lg border transition disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`p-1.5 rounded-md border transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                   isDark
-                    ? 'border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'border-[#2A2E35] bg-[#17191E] text-[#CBD5E1] hover:bg-[#23272F]'
+                    : 'border-[#E2E4E9] bg-white text-[#4A5568] hover:bg-[#F3F2EE]'
                 }`}
               >
                 <ChevronLeft size={14} />
@@ -1171,10 +1236,10 @@ export default function AdminLocationsSection() {
                 type="button"
                 onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
                 disabled={page >= pagination.totalPages}
-                className={`p-1.5 rounded-lg border transition disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`p-1.5 rounded-md border transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                   isDark
-                    ? 'border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'border-[#2A2E35] bg-[#17191E] text-[#CBD5E1] hover:bg-[#23272F]'
+                    : 'border-[#E2E4E9] bg-white text-[#4A5568] hover:bg-[#F3F2EE]'
                 }`}
               >
                 <ChevronRight size={14} />

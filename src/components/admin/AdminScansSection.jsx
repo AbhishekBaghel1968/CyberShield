@@ -170,10 +170,10 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                   setPage(1);
                   syncParamsToUrl({ scanType: val });
                 }}
-                className={`rounded-xl px-2.5 py-1.5 text-xs border focus:outline-none ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs border focus:outline-none ${
                   isDark
-                    ? 'bg-slate-900 border-white/10 text-slate-200'
-                    : 'bg-white border-slate-200 text-slate-800'
+                    ? 'bg-[#141619] border-[#2A2E35] text-[#F3F4F6]'
+                    : 'bg-white border-[#CBD0D8] text-[#1A202C]'
                 }`}
               >
                 <option value="">All Vectors</option>
@@ -195,10 +195,10 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                   setPage(1);
                   syncParamsToUrl({ riskCategory: val });
                 }}
-                className={`rounded-xl px-2.5 py-1.5 text-xs border focus:outline-none ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs border focus:outline-none ${
                   isDark
-                    ? 'bg-slate-900 border-white/10 text-slate-200'
-                    : 'bg-white border-slate-200 text-slate-800'
+                    ? 'bg-[#141619] border-[#2A2E35] text-[#F3F4F6]'
+                    : 'bg-white border-[#CBD0D8] text-[#1A202C]'
                 }`}
               >
                 <option value="">All Categories</option>
@@ -219,10 +219,10 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                   setPage(1);
                   syncParamsToUrl({ period: val });
                 }}
-                className={`rounded-xl px-2.5 py-1.5 text-xs border focus:outline-none ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs border focus:outline-none ${
                   isDark
-                    ? 'bg-slate-900 border-white/10 text-slate-200'
-                    : 'bg-white border-slate-200 text-slate-800'
+                    ? 'bg-[#141619] border-[#2A2E35] text-[#F3F4F6]'
+                    : 'bg-white border-[#CBD0D8] text-[#1A202C]'
                 }`}
               >
                 <option value="">All Time</option>
@@ -241,18 +241,18 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                 placeholder="e.g. 1"
                 value={userIdFilter}
                 onChange={(e) => setUserIdFilter(e.target.value)}
-                className={`w-20 px-2.5 py-1.5 text-xs rounded-xl border focus:outline-none ${
+                className={`w-20 px-2.5 py-1.5 text-xs rounded-lg border focus:outline-none ${
                   isDark
-                    ? 'bg-slate-900 border-white/10 text-slate-200'
-                    : 'bg-white border-slate-200 text-slate-800'
+                    ? 'bg-[#141619] border-[#2A2E35] text-[#F3F4F6]'
+                    : 'bg-white border-[#CBD0D8] text-[#1A202C]'
                 }`}
               />
               <button
                 type="submit"
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold ${
+                className={`px-2.5 py-1.5 rounded-md text-xs font-semibold ${
                   isDark
-                    ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    ? 'bg-[#22262C] text-[#CBD5E1] hover:bg-[#2A2E35]'
+                    : 'bg-[#F3F2EE] text-[#1A202C] hover:bg-[#E2E4E9]'
                 }`}
               >
                 Filter
@@ -270,10 +270,10 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                   setLimit(Number(e.target.value));
                   setPage(1);
                 }}
-                className={`rounded-xl px-2 py-1.5 text-xs border focus:outline-none ${
+                className={`rounded-lg px-2 py-1.5 text-xs border focus:outline-none ${
                   isDark
-                    ? 'bg-slate-900 border-white/10 text-slate-200'
-                    : 'bg-white border-slate-200 text-slate-800'
+                    ? 'bg-[#141619] border-[#2A2E35] text-[#F3F4F6]'
+                    : 'bg-white border-[#CBD0D8] text-[#1A202C]'
                 }`}
               >
                 <option value="10">10</option>
@@ -287,7 +287,9 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="text-xs text-rose-400 hover:text-rose-300 font-semibold px-2 py-1 rounded-lg border border-rose-500/20 bg-rose-500/10 transition"
+                className={`text-xs font-semibold px-2.5 py-1 rounded-md border transition-colors ${
+                  isDark ? 'text-[#E59292] bg-[#A62626]/20 border-[#8C2828]' : 'text-[#A62626] bg-[#FDF2F2] border-[#EFC5C5]'
+                }`}
               >
                 Clear Filters
               </button>
@@ -297,10 +299,10 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
               type="button"
               onClick={fetchScans}
               title="Refresh scans"
-              className={`p-1.5 rounded-xl border transition ${
+              className={`p-1.5 rounded-lg border transition-colors ${
                 isDark
-                  ? 'border-white/10 bg-slate-900 text-slate-300 hover:bg-slate-800'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  ? 'border-[#2A2E35] bg-[#1B1E23] text-[#CBD5E1] hover:bg-[#22262C]'
+                  : 'border-[#CBD0D8] bg-white text-[#4A5568] hover:bg-[#F3F2EE]'
               }`}
             >
               <RotateCcw size={15} className={loading ? 'animate-spin' : ''} />
@@ -313,7 +315,9 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
           <div className="mt-3 pt-3 border-t border-inherit flex items-center gap-2 flex-wrap text-xs">
             <span className={`text-[11px] font-semibold ${textMuted}`}>Active filters:</span>
             {scanType && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold border ${
+                isDark ? 'bg-[#1F5E4B]/20 text-[#84B8A5] border-[#2F6E59]' : 'bg-[#ECF4F1] text-[#1F5E4B] border-[#C5DDD5]'
+              }`}>
                 Vector: {scanType.toUpperCase()}
                 <button
                   type="button"
@@ -322,14 +326,15 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                     setPage(1);
                     syncParamsToUrl({ scanType: '' });
                   }}
-                  className="hover:text-white"
                 >
                   &times;
                 </button>
               </span>
             )}
             {riskCategory && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold border ${
+                isDark ? 'bg-[#A62626]/20 text-[#E59292] border-[#8C2828]' : 'bg-[#FDF2F2] text-[#A62626] border-[#EFC5C5]'
+              }`}>
                 Category: {riskCategory}
                 <button
                   type="button"
@@ -338,14 +343,15 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                     setPage(1);
                     syncParamsToUrl({ riskCategory: '' });
                   }}
-                  className="hover:text-white"
                 >
                   &times;
                 </button>
               </span>
             )}
             {period && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold border ${
+                isDark ? 'bg-[#2B4C7E]/20 text-[#9AB3D1] border-[#3B5E94]' : 'bg-[#EEF3F9] text-[#2B4C7E] border-[#C8D7EA]'
+              }`}>
                 Timeframe: {period === '24h' ? 'Last 24 Hours' : period === '7d' ? 'Last 7 Days' : 'Last 30 Days'}
                 <button
                   type="button"
@@ -354,14 +360,15 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                     setPage(1);
                     syncParamsToUrl({ period: '' });
                   }}
-                  className="hover:text-white"
                 >
                   &times;
                 </button>
               </span>
             )}
             {activeUserId && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold border ${
+                isDark ? 'bg-[#9A5B13]/20 text-[#E0AF6F] border-[#8A5415]' : 'bg-[#FDF6EC] text-[#9A5B13] border-[#EED7B4]'
+              }`}>
                 User: #{activeUserId}
                 <button
                   type="button"
@@ -371,7 +378,6 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                     setPage(1);
                     syncParamsToUrl({ userId: '' });
                   }}
-                  className="hover:text-white"
                 >
                   &times;
                 </button>
@@ -431,11 +437,11 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                     <tr
                       key={scan.id}
                       className={`transition-colors ${
-                        isDark ? 'hover:bg-white/[0.02]' : 'hover:bg-slate-50'
+                        isDark ? 'hover:bg-[#22262C]/60' : 'hover:bg-[#FAF9F6]'
                       }`}
                     >
                       {/* Scan ID */}
-                      <td className="py-3.5 px-3 font-mono text-[11px] text-slate-400">
+                      <td className={`py-3.5 px-3 font-mono text-[11px] ${textMuted}`}>
                         #{scan.id}
                       </td>
 
@@ -506,23 +512,23 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                   .map((scan) => (
                     <div
                       key={`expanded-${scan.id}`}
-                      className={`p-4 rounded-xl border ${border} ${
-                        isDark ? 'bg-slate-900/60' : 'bg-slate-50'
+                      className={`p-4 rounded-lg border ${border} ${
+                        isDark ? 'bg-[#141619]' : 'bg-[#FAF9F6]'
                       }`}
                     >
                       <div className="flex items-center justify-between pb-2 border-b border-inherit mb-3">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold font-mono text-xs text-rose-400">
+                          <span className={`font-bold font-mono text-xs ${isDark ? 'text-[#E59292]' : 'text-[#A62626]'}`}>
                             Scan #{scan.id} Technical Indicators
                           </span>
-                          <span className="text-[11px] text-slate-400 font-mono">
+                          <span className={`text-[11px] font-mono ${textMuted}`}>
                             Score: {scan.riskScore}/100
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => toggleExpand(scan.id)}
-                          className="text-xs text-slate-400 hover:text-white"
+                          className={`text-xs ${textMuted} hover:${textPrimary}`}
                         >
                           Close
                         </button>
@@ -544,26 +550,28 @@ export default function AdminScansSection({ searchParams, setSearchParams }) {
                               {scan.indicators.map((ind, idx) => (
                                 <div
                                   key={idx}
-                                  className={`p-2 rounded-lg border text-xs flex items-center justify-between gap-2 ${
-                                    isDark ? 'bg-slate-900 border-white/10' : 'bg-white border-slate-200'
+                                  className={`p-2 rounded-md border text-xs flex items-center justify-between gap-2 ${border} ${
+                                    isDark ? 'bg-[#1B1E23]' : 'bg-white'
                                   }`}
                                 >
                                   <div className="min-w-0">
                                     <span className={`font-semibold block truncate ${textPrimary}`}>
                                       {ind.label || ind.id}
                                     </span>
-                                    <span className="font-mono text-[10px] text-slate-500">
+                                    <span className={`font-mono text-[10px] ${textMuted}`}>
                                       {ind.id}
                                     </span>
                                   </div>
-                                  <span className="font-mono font-bold text-xs text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded shrink-0">
+                                  <span className={`font-mono font-bold text-xs px-1.5 py-0.5 rounded shrink-0 ${
+                                    isDark ? 'text-[#E59292] bg-[#A62626]/20' : 'text-[#A62626] bg-[#FDF2F2]'
+                                  }`}>
                                     +{ind.weight}
                                   </span>
                                 </div>
                               ))}
                             </div>
                           ) : (
-                            <p className="text-xs text-slate-500 italic">
+                            <p className={`text-xs italic ${textMuted}`}>
                               No threat indicators were triggered by this scan.
                             </p>
                           )}

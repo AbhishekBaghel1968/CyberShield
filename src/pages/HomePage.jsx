@@ -7,7 +7,7 @@ import Footer from '../components/Footer';
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#080d18] text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#1A202C] flex flex-col font-sans">
       <EmergencyBanner />
       <Navbar />
 

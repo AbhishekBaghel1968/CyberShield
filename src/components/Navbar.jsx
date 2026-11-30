@@ -61,32 +61,32 @@ export default function Navbar() {
   const dashboardPath = user?.role === 'admin' ? '/admin' : '/dashboard';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#080d18]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#E2E4E9] bg-white">
       <nav
         aria-label="Main navigation"
-        className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4"
+        className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5"
       >
         {/* Brand Logo */}
         <Link
           to="/"
           onClick={closeMenu}
-          className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-lg"
+          className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5E4B] rounded-lg"
         >
-          <div className="rounded-xl bg-cyan-400/10 p-2.5 text-cyan-400 transition-colors group-hover:bg-cyan-400/20">
-            <ShieldCheck size={28} />
+          <div className="rounded-lg border border-[#C5DDD5] bg-[#ECF4F1] p-2 text-[#1F5E4B] transition-colors group-hover:bg-[#DFEBE6]">
+            <ShieldCheck size={24} />
           </div>
           <div>
-            <span className="text-xl font-bold tracking-wide text-white">
-              Cyber<span className="text-cyan-400">Shield</span>
+            <span className="text-lg font-bold tracking-tight text-[#1A202C]">
+              Cyber<span className="text-[#1F5E4B]">Shield</span>
             </span>
-            <p className="text-xs text-slate-400 font-normal leading-none mt-0.5">
+            <p className="text-[11px] text-[#6B7280] font-normal leading-none mt-0.5">
               Digital Safety Platform
             </p>
           </div>
         </Link>
 
         {/* Desktop Navigation Links */}
-        <div className="hidden items-center gap-6 text-sm font-medium text-slate-300 lg:flex">
+        <div className="hidden items-center gap-6 text-sm font-medium text-[#4A5568] lg:flex">
           {NAV_LINKS.map((link) => {
             if (link.hash) {
               return (
@@ -94,7 +94,7 @@ export default function Navbar() {
                   key={link.label}
                   href={isHome ? link.hash : `/${link.hash}`}
                   onClick={() => handleHashLink(link.hash)}
-                  className="transition hover:text-cyan-400 focus:outline-none focus-visible:text-cyan-400"
+                  className="transition-colors hover:text-[#1A202C] focus:outline-none focus-visible:text-[#1F5E4B]"
                 >
                   {link.label}
                 </a>
@@ -107,7 +107,7 @@ export default function Navbar() {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 transition hover:text-cyan-400 focus:outline-none focus-visible:text-cyan-400"
+                  className="inline-flex items-center gap-1 transition-colors hover:text-[#1A202C] focus:outline-none focus-visible:text-[#1F5E4B]"
                 >
                   {link.label}
                   <ExternalLink size={12} className="opacity-60" />
@@ -119,8 +119,8 @@ export default function Navbar() {
                 key={link.label}
                 to={link.to}
                 onClick={closeMenu}
-                className={`transition hover:text-cyan-400 focus:outline-none focus-visible:text-cyan-400 ${
-                  location.pathname === link.to && !link.hash ? 'text-cyan-400' : ''
+                className={`transition-colors hover:text-[#1A202C] focus:outline-none focus-visible:text-[#1F5E4B] ${
+                  location.pathname === link.to && !link.hash ? 'text-[#1F5E4B] font-semibold' : ''
                 }`}
               >
                 {link.label}
@@ -130,33 +130,31 @@ export default function Navbar() {
         </div>
 
         {/* Desktop Auth Area */}
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           {loading ? (
-            // Skeleton placeholder — prevents layout shift during session check
-            <div className="h-9 w-32 rounded-xl bg-slate-800/60 animate-pulse" />
+            <div className="h-9 w-32 rounded-lg bg-[#F3F2EE]" />
           ) : user ? (
-            // Authenticated: show user chip + dashboard link + logout
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <Link
                 to={dashboardPath}
-                className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-slate-800/60 px-3 py-2 transition hover:border-cyan-400/30 hover:bg-cyan-400/5"
+                className="flex items-center gap-2.5 rounded-lg border border-[#E2E4E9] bg-[#FAF9F6] px-3 py-1.5 transition-colors hover:border-[#CBD0D8] hover:bg-[#F3F2EE]"
                 title={`Go to ${user.role === 'admin' ? 'admin panel' : 'dashboard'}`}
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-400/20 text-cyan-400 font-bold text-xs shrink-0">
+                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#ECF4F1] border border-[#C5DDD5] text-[#1F5E4B] font-bold text-xs shrink-0">
                   {initial}
                 </div>
                 <div className="hidden sm:block">
-                  <p className="text-xs font-semibold text-white leading-tight max-w-[120px] truncate">
+                  <p className="text-xs font-semibold text-[#1A202C] leading-tight max-w-[120px] truncate">
                     {user.name}
                   </p>
-                  <p className="text-[10px] text-slate-400 leading-tight">
+                  <p className="text-[10px] text-[#6B7280] leading-tight">
                     {user.role === 'admin' ? 'Administrator' : 'My Account'}
                   </p>
                 </div>
                 {user.role === 'admin' ? (
-                  <ShieldAlert size={13} className="text-rose-400 shrink-0" />
+                  <ShieldAlert size={13} className="text-[#A62626] shrink-0" />
                 ) : (
-                  <LayoutDashboard size={13} className="text-slate-400 shrink-0" />
+                  <LayoutDashboard size={13} className="text-[#6B7280] shrink-0" />
                 )}
               </Link>
 
@@ -164,24 +162,23 @@ export default function Navbar() {
                 id="navbar-logout"
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-rose-400/40 hover:text-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD0D8] bg-white px-3 py-2 text-xs font-medium text-[#4A5568] transition-colors hover:border-[#EFC5C5] hover:bg-[#FDF2F2] hover:text-[#A62626] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5E4B]"
               >
                 <LogOut size={14} />
                 <span className="hidden sm:inline">Sign Out</span>
               </button>
             </div>
           ) : (
-            // Not authenticated: Login + Register
             <>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD0D8] bg-white px-4 py-2 text-sm font-medium text-[#1A202C] transition-colors hover:bg-[#F3F2EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5E4B]"
               >
                 <LogIn size={15} /> Login
               </Link>
               <Link
                 to="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1F5E4B] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#17493A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5E4B]"
               >
                 <UserPlus size={15} /> Register
               </Link>
@@ -196,9 +193,9 @@ export default function Navbar() {
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           onClick={() => setMenuOpen((prev) => !prev)}
-          className="rounded-lg border border-white/10 p-2 text-slate-300 hover:text-white hover:bg-white/5 lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+          className="rounded-lg border border-[#E2E4E9] p-2 text-[#4A5568] hover:text-[#1A202C] hover:bg-[#F3F2EE] lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5E4B]"
         >
-          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </nav>
 
@@ -206,7 +203,7 @@ export default function Navbar() {
       {menuOpen && (
         <div
           id="mobile-menu"
-          className="border-t border-white/10 bg-[#0b1220] px-6 py-4 space-y-1 lg:hidden"
+          className="border-t border-[#E2E4E9] bg-white px-6 py-4 space-y-1 lg:hidden"
         >
           {NAV_LINKS.map((link) => {
             if (link.hash) {
@@ -215,7 +212,7 @@ export default function Navbar() {
                   key={link.label}
                   href={isHome ? link.hash : `/${link.hash}`}
                   onClick={() => handleHashLink(link.hash)}
-                  className="block rounded-lg px-3 py-2.5 text-slate-300 hover:text-white hover:bg-white/5"
+                  className="block rounded-lg px-3 py-2.5 text-sm text-[#4A5568] hover:text-[#1A202C] hover:bg-[#F3F2EE]"
                 >
                   {link.label}
                 </a>
@@ -229,7 +226,7 @@ export default function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={closeMenu}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-slate-300 hover:text-white hover:bg-white/5"
+                  className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#4A5568] hover:text-[#1A202C] hover:bg-[#F3F2EE]"
                 >
                   {link.label}
                   <ExternalLink size={12} className="opacity-60" />
@@ -241,7 +238,7 @@ export default function Navbar() {
                 key={link.label}
                 to={link.to}
                 onClick={closeMenu}
-                className="block rounded-lg px-3 py-2.5 text-slate-300 hover:text-white hover:bg-white/5"
+                className="block rounded-lg px-3 py-2.5 text-sm text-[#4A5568] hover:text-[#1A202C] hover:bg-[#F3F2EE]"
               >
                 {link.label}
               </Link>
@@ -249,20 +246,20 @@ export default function Navbar() {
           })}
 
           {/* Mobile Auth Buttons */}
-          <div className="pt-3 flex flex-col gap-2 border-t border-white/10 mt-2">
+          <div className="pt-3 flex flex-col gap-2 border-t border-[#E2E4E9] mt-2">
             {user ? (
               <>
                 <Link
                   to={dashboardPath}
                   onClick={closeMenu}
-                  className="flex w-full items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-cyan-400/30 hover:bg-cyan-400/5"
+                  className="flex w-full items-center gap-2 rounded-lg border border-[#E2E4E9] bg-[#FAF9F6] px-4 py-2.5 text-sm font-medium text-[#1A202C] hover:bg-[#F3F2EE]"
                 >
-                  <div className="flex h-6 w-6 items-center justify-center rounded-md bg-cyan-400/20 text-cyan-400 font-bold text-xs">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#ECF4F1] border border-[#C5DDD5] text-[#1F5E4B] font-bold text-xs">
                     {initial}
                   </div>
                   <span>{user.name}</span>
                   {user.role === 'admin' && (
-                    <span className="ml-auto text-[10px] font-semibold text-rose-400 bg-rose-400/10 border border-rose-400/20 rounded-full px-2 py-0.5">
+                    <span className="ml-auto text-[10px] font-semibold text-[#A62626] bg-[#FCEFEF] border border-[#EFC5C5] rounded px-2 py-0.5">
                       Admin
                     </span>
                   )}
@@ -270,7 +267,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:border-rose-400/40 hover:text-rose-400"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#CBD0D8] px-4 py-2.5 text-sm font-medium text-[#4A5568] hover:border-[#EFC5C5] hover:bg-[#FDF2F2] hover:text-[#A62626]"
                 >
                   <LogOut size={15} /> Sign Out
                 </button>
@@ -280,14 +277,14 @@ export default function Navbar() {
                 <Link
                   to="/login"
                   onClick={closeMenu}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:border-cyan-400/50 hover:text-cyan-400"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#CBD0D8] px-4 py-2.5 text-sm font-medium text-[#1A202C] hover:bg-[#F3F2EE]"
                 >
                   <LogIn size={15} /> Login
                 </Link>
                 <Link
                   to="/register"
                   onClick={closeMenu}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#1F5E4B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#17493A]"
                 >
                   <UserPlus size={15} /> Register
                 </Link>

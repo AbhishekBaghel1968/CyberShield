@@ -51,17 +51,17 @@ import UnifiedScanner from '../components/UnifiedScanner';
 // ── Scan type config ────────────────────────────────────────────────────────
 
 const SCAN_TYPE_CONFIG = {
-  url:   { icon: LinkIcon,           color: 'text-cyan-400',   bg: 'bg-cyan-400/10',   label: 'URL' },
-  sms:   { icon: MessageSquareText,  color: 'text-violet-400', bg: 'bg-violet-400/10', label: 'SMS' },
-  email: { icon: Mail,               color: 'text-amber-400',  bg: 'bg-amber-400/10',  label: 'Email' },
-  upi:   { icon: CreditCard,         color: 'text-rose-400',   bg: 'bg-rose-400/10',   label: 'UPI' },
+  url:   { icon: LinkIcon,           color: 'text-[#1F5E4B]',  bg: 'bg-[#ECF4F1]',  label: 'URL' },
+  sms:   { icon: MessageSquareText,  color: 'text-[#2B4C7E]',  bg: 'bg-[#EEF3F9]',  label: 'SMS' },
+  email: { icon: Mail,               color: 'text-[#9A5B13]',  bg: 'bg-[#FDF6EC]',  label: 'Email' },
+  upi:   { icon: CreditCard,         color: 'text-[#A62626]',  bg: 'bg-[#FDF2F2]',  label: 'UPI' },
 };
 
 function scanTypeConfig(type) {
   return SCAN_TYPE_CONFIG[type] ?? {
     icon: ScanSearch,
-    color: 'text-slate-400',
-    bg: 'bg-slate-400/10',
+    color: 'text-[#4A5568]',
+    bg: 'bg-[#F3F2EE]',
     label: type ?? 'Unknown',
   };
 }
@@ -70,12 +70,12 @@ function RiskBadge({ category }) {
   if (!category) return null;
   const lower = category.toLowerCase();
   const cls = lower.includes('high')
-    ? 'bg-rose-500/15 text-rose-400 border-rose-500/20'
+    ? 'bg-[#FDF2F2] text-[#A62626] border-[#EFC5C5]'
     : lower.includes('suspicious') || lower.includes('moderate')
-    ? 'bg-amber-400/15 text-amber-400 border-amber-400/20'
-    : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20';
+    ? 'bg-[#FDF6EC] text-[#9A5B13] border-[#EED7B4]'
+    : 'bg-[#EEF7F1] text-[#1F6E43] border-[#C6E2D1]';
   return (
-    <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border ${cls}`}>
+    <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded border ${cls}`}>
       {category}
     </span>
   );
@@ -98,42 +98,42 @@ function Sidebar({ active, setActive, sidebarOpen, setSidebarOpen, user, onLogou
     <>
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-20 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-20 bg-black/40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
       <aside
-        className={`fixed top-0 left-0 z-30 flex h-full w-64 flex-col border-r border-white/10 bg-[#0a1128] transition-transform duration-300 lg:static lg:translate-x-0 lg:z-auto ${
+        className={`fixed top-0 left-0 z-30 flex h-full w-64 flex-col border-r border-[#E2E4E9] bg-white transition-transform duration-300 lg:static lg:translate-x-0 lg:z-auto ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#E2E4E9] px-5 py-4">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="rounded-lg bg-cyan-400/10 p-1.5 text-cyan-400">
-              <ShieldCheck size={20} />
+            <div className="rounded-md border border-[#C5DDD5] bg-[#ECF4F1] p-1.5 text-[#1F5E4B]">
+              <ShieldCheck size={18} />
             </div>
-            <span className="font-bold text-white">
-              Cyber<span className="text-cyan-400">Shield</span>
+            <span className="font-bold text-[#1A202C]">
+              Cyber<span className="text-[#1F5E4B]">Shield</span>
             </span>
           </Link>
           <button
             type="button"
             aria-label="Close sidebar"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-md p-1 text-slate-400 hover:text-white lg:hidden"
+            className="rounded-md p-1 text-[#6B7280] hover:text-[#1A202C] lg:hidden"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="border-b border-white/10 px-5 py-4">
+        <div className="border-b border-[#E2E4E9] px-5 py-4 bg-[#FAF9F6]">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-400/20 text-cyan-400 font-bold text-sm shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#C5DDD5] bg-[#ECF4F1] text-[#1F5E4B] font-bold text-sm shrink-0">
               {initial}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-white truncate">{user?.name}</p>
-              <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
+              <p className="text-sm font-semibold text-[#1A202C] truncate">{user?.name}</p>
+              <p className="text-[11px] text-[#6B7280] truncate">{user?.email}</p>
             </div>
           </div>
         </div>
@@ -147,25 +147,25 @@ function Sidebar({ active, setActive, sidebarOpen, setSidebarOpen, user, onLogou
                 key={item.id}
                 type="button"
                 onClick={() => { setActive(item.id); setSidebarOpen(false); }}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-cyan-400/15 text-cyan-300'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                    ? 'bg-[#ECF4F1] text-[#1F5E4B] font-semibold'
+                    : 'text-[#4A5568] hover:bg-[#F3F2EE] hover:text-[#1A202C]'
                 }`}
               >
-                <Icon size={17} className={isActive ? 'text-cyan-400' : ''} />
+                <Icon size={17} className={isActive ? 'text-[#1F5E4B]' : 'text-[#6B7280]'} />
                 {item.label}
               </button>
             );
           })}
         </nav>
 
-        <div className="border-t border-white/10 px-3 py-4">
+        <div className="border-t border-[#E2E4E9] px-3 py-4">
           <button
             id="dashboard-logout"
             type="button"
             onClick={onLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-rose-500/10 hover:text-rose-400 transition"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#4A5568] hover:bg-[#FDF2F2] hover:text-[#A62626] transition-colors"
           >
             <LogOut size={17} />
             Sign Out
@@ -188,23 +188,23 @@ function ScanDetailModal({ scan, onClose, onReportIncident }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="scan-detail-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-2xl border border-cyan-500/30 bg-[#0d1527] p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-xl rounded-xl border border-[#CBD0D8] bg-white p-6 space-y-5 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className={`rounded-xl p-2.5 ${cfg.bg} ${cfg.color}`}>
-              <Icon size={20} />
+            <div className={`rounded-lg border border-[#E2E4E9] p-2.5 ${cfg.bg} ${cfg.color}`}>
+              <Icon size={18} />
             </div>
             <div>
-              <h3 id="scan-detail-title" className="text-lg font-bold text-white">
+              <h3 id="scan-detail-title" className="text-lg font-bold text-[#1A202C]">
                 {cfg.label} Scan Details #{scan.id}
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#6B7280]">
                 {new Date(scan.createdAt).toLocaleString()}
               </p>
             </div>
@@ -213,31 +213,31 @@ function ScanDetailModal({ scan, onClose, onReportIncident }) {
             type="button"
             onClick={onClose}
             aria-label="Close details"
-            className="rounded-lg border border-slate-700 p-1.5 text-slate-400 hover:text-white"
+            className="rounded-md border border-[#E2E4E9] p-1.5 text-[#6B7280] hover:bg-[#F3F2EE] hover:text-[#1A202C]"
           >
             <X size={16} />
           </button>
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-xs">
-          <div className="rounded-xl border border-slate-800 bg-[#080d18] p-3">
-            <span className="text-slate-400 block">Risk Score</span>
-            <span className="text-lg font-bold text-white">{scan.riskScore} / 100</span>
+          <div className="rounded-lg border border-[#E2E4E9] bg-[#FAF9F6] p-3">
+            <span className="text-[#6B7280] block">Risk Score</span>
+            <span className="text-lg font-bold text-[#1A202C]">{scan.riskScore} / 100</span>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-[#080d18] p-3">
-            <span className="text-slate-400 block mb-1">Risk Category</span>
+          <div className="rounded-lg border border-[#E2E4E9] bg-[#FAF9F6] p-3">
+            <span className="text-[#6B7280] block mb-1">Risk Category</span>
             <RiskBadge category={scan.riskCategory} />
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#080d18] p-3 text-xs space-y-1">
-          <span className="text-slate-400 block font-semibold">Safe Input Summary</span>
-          <span className="font-mono text-slate-200 break-all">{scan.inputSummary || '—'}</span>
+        <div className="rounded-lg border border-[#E2E4E9] bg-[#FAF9F6] p-3 text-xs space-y-1">
+          <span className="text-[#6B7280] block font-semibold">Safe Input Summary</span>
+          <span className="font-mono text-[#1A202C] break-all">{scan.inputSummary || '—'}</span>
         </div>
 
         {/* Matched Indicators */}
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
             Matched Security Indicators ({scan.indicators?.length ?? 0})
           </p>
           {scan.indicators?.length > 0 ? (
@@ -245,43 +245,43 @@ function ScanDetailModal({ scan, onClose, onReportIncident }) {
               {scan.indicators.map((ind, idx) => (
                 <li
                   key={ind.id || idx}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/50 px-3 py-2 text-slate-200"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[#E2E4E9] bg-[#FAF9F6] px-3 py-2 text-[#1A202C]"
                 >
                   <span>{ind.label || ind.id}</span>
-                  <span className="font-mono text-amber-300 shrink-0">+{ind.weight ?? 0}</span>
+                  <span className="font-mono font-semibold text-[#9A5B13] shrink-0">+{ind.weight ?? 0}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-slate-400">No heuristic warning indicators matched.</p>
+            <p className="text-xs text-[#6B7280]">No heuristic warning indicators matched.</p>
           )}
         </div>
 
         {/* Own Scan Location */}
-        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-xs space-y-1.5">
+        <div className="rounded-lg border border-[#C5DDD5] bg-[#ECF4F1] p-4 text-xs space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-cyan-300">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#1F5E4B]">
               <MapPin size={14} /> Attached Scan Location (Your Device at Scan Time)
             </span>
             {scan.location?.source && (
-              <span className="font-mono text-[10px] rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-cyan-200">
+              <span className="font-mono text-[10px] rounded border border-[#C5DDD5] bg-white px-2 py-0.5 text-[#1F5E4B]">
                 {scan.location.source}
               </span>
             )}
           </div>
           {scan.location ? (
-            <div className="grid sm:grid-cols-2 gap-2 pt-1 text-slate-300">
+            <div className="grid sm:grid-cols-2 gap-2 pt-1 text-[#4A5568]">
               <div>
-                <span className="text-slate-400">Coordinates: </span>
-                <span className="font-mono text-white">
+                <span className="text-[#6B7280]">Coordinates: </span>
+                <span className="font-mono text-[#1A202C]">
                   {scan.location.latitude != null && scan.location.longitude != null
                     ? `${Number(scan.location.latitude).toFixed(5)}, ${Number(scan.location.longitude).toFixed(5)}`
                     : 'Unavailable'}
                 </span>
               </div>
               <div>
-                <span className="text-slate-400">Accuracy / Place: </span>
-                <span className="text-white">
+                <span className="text-[#6B7280]">Accuracy / Place: </span>
+                <span className="text-[#1A202C]">
                   {scan.location.accuracyMeters != null
                     ? `±${Math.round(scan.location.accuracyMeters)}m`
                     : [scan.location.city, scan.location.state, scan.location.country]
@@ -291,7 +291,7 @@ function ScanDetailModal({ scan, onClose, onReportIncident }) {
               </div>
             </div>
           ) : (
-            <p className="text-slate-400">
+            <p className="text-[#4A5568]">
               No device location telemetry attached to this scan record.
             </p>
           )}
@@ -301,14 +301,14 @@ function ScanDetailModal({ scan, onClose, onReportIncident }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white"
+            className="rounded-lg border border-[#CBD0D8] bg-white px-4 py-2 text-xs font-medium text-[#1A202C] hover:bg-[#F3F2EE]"
           >
             Close
           </button>
           <button
             type="button"
             onClick={() => onReportIncident(scan.id)}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-cyan-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-300"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1F5E4B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#17493A]"
           >
             <FileWarning size={14} /> Report Fraud Incident for This Scan
           </button>
@@ -327,33 +327,33 @@ function Overview({ setActive, scans, scanTotal, summary, incidentTotal, scanLoa
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {[
-          { label: 'Total Scans', value: scanLoading ? '…' : scanTotal ?? 0, icon: ScanSearch, color: 'text-cyan-400', bg: 'bg-cyan-400/10' },
-          { label: 'URL Scans', value: scanLoading ? '…' : byType.url ?? 0, icon: LinkIcon, color: 'text-blue-400', bg: 'bg-blue-400/10' },
-          { label: 'SMS Scans', value: scanLoading ? '…' : byType.sms ?? 0, icon: MessageSquareText, color: 'text-violet-400', bg: 'bg-violet-400/10' },
-          { label: 'Email & UPI', value: scanLoading ? '…' : (byType.email ?? 0) + (byType.upi ?? 0), icon: Mail, color: 'text-amber-400', bg: 'bg-amber-400/10' },
-          { label: 'Fraud Reports', value: incidentTotal ?? 0, icon: FileWarning, color: 'text-rose-400', bg: 'bg-rose-400/10' },
+          { label: 'Total Scans', value: scanLoading ? '…' : scanTotal ?? 0, icon: ScanSearch, color: 'text-[#1F5E4B]', bg: 'bg-[#ECF4F1]' },
+          { label: 'URL Scans', value: scanLoading ? '…' : byType.url ?? 0, icon: LinkIcon, color: 'text-[#2B4C7E]', bg: 'bg-[#EEF3F9]' },
+          { label: 'SMS Scans', value: scanLoading ? '…' : byType.sms ?? 0, icon: MessageSquareText, color: 'text-[#2B4C7E]', bg: 'bg-[#EEF3F9]' },
+          { label: 'Email & UPI', value: scanLoading ? '…' : (byType.email ?? 0) + (byType.upi ?? 0), icon: Mail, color: 'text-[#9A5B13]', bg: 'bg-[#FDF6EC]' },
+          { label: 'Fraud Reports', value: incidentTotal ?? 0, icon: FileWarning, color: 'text-[#A62626]', bg: 'bg-[#FDF2F2]' },
         ].map((card) => {
           const Icon = card.icon;
           return (
-            <div key={card.label} className="rounded-2xl border border-white/10 bg-[#10192d] p-5">
-              <div className={`mb-3 inline-flex rounded-xl p-2.5 ${card.bg} ${card.color}`}>
-                <Icon size={20} />
+            <div key={card.label} className="rounded-lg border border-[#E2E4E9] bg-white p-5">
+              <div className={`mb-3 inline-flex rounded-md border border-[#E2E4E9] p-2 ${card.bg} ${card.color}`}>
+                <Icon size={18} />
               </div>
-              <p className="text-2xl font-extrabold text-white">{card.value}</p>
-              <p className="mt-1 text-xs text-slate-400">{card.label}</p>
+              <p className="text-2xl font-bold text-[#1A202C]">{card.value}</p>
+              <p className="mt-1 text-xs text-[#6B7280]">{card.label}</p>
             </div>
           );
         })}
       </div>
 
       {/* Recent Activity */}
-      <div className="rounded-2xl border border-white/10 bg-[#10192d] p-6">
+      <div className="rounded-lg border border-[#E2E4E9] bg-white p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-semibold text-white">Recent Scans</h3>
+          <h3 className="font-semibold text-[#1A202C]">Recent Scans</h3>
           <button
             type="button"
             onClick={() => setActive('history')}
-            className="text-xs text-cyan-400 hover:text-cyan-300 transition flex items-center gap-1"
+            className="text-xs font-medium text-[#1F5E4B] hover:text-[#17493A] transition-colors flex items-center gap-1"
           >
             View all <ChevronRight size={13} />
           </button>
@@ -361,16 +361,16 @@ function Overview({ setActive, scans, scanTotal, summary, incidentTotal, scanLoa
 
         {scanLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 size={20} className="animate-spin text-slate-500" />
+            <Loader2 size={20} className="animate-spin text-[#6B7280]" />
           </div>
         ) : scans.length === 0 ? (
           <div className="py-8 text-center">
-            <ScanSearch size={28} className="mx-auto mb-2 text-slate-600" />
-            <p className="text-sm text-slate-400">No scans yet.</p>
+            <ScanSearch size={28} className="mx-auto mb-2 text-[#9CA3AF]" />
+            <p className="text-sm text-[#4A5568]">No scans yet.</p>
             <button
               type="button"
               onClick={() => setActive('scanner')}
-              className="mt-3 text-xs text-cyan-400 hover:text-cyan-300 transition"
+              className="mt-3 text-xs font-semibold text-[#1F5E4B] hover:text-[#17493A] transition-colors"
             >
               Run your first scan →
             </button>
@@ -382,19 +382,19 @@ function Overview({ setActive, scans, scanTotal, summary, incidentTotal, scanLoa
             return (
               <div
                 key={scan.id}
-                className="flex flex-wrap items-center gap-3 py-2.5 border-b border-slate-800 last:border-0"
+                className="flex flex-wrap items-center gap-3 py-2.5 border-b border-[#E2E4E9] last:border-0"
               >
-                <div className={`rounded-lg bg-slate-800 p-2 ${cfg.color}`}>
+                <div className={`rounded-md border border-[#E2E4E9] bg-[#FAF9F6] p-2 ${cfg.color}`}>
                   <Icon size={14} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-slate-200 truncate">
+                  <p className="text-sm font-medium text-[#1A202C] truncate">
                     {cfg.label} Scan · {scan.inputSummary}
                   </p>
-                  <p className="text-[11px] text-slate-400 flex items-center gap-2">
+                  <p className="text-[11px] text-[#6B7280] flex items-center gap-2">
                     <span>{new Date(scan.createdAt).toLocaleString()}</span>
                     {scan.location && (
-                      <span className="inline-flex items-center gap-1 text-emerald-300">
+                      <span className="inline-flex items-center gap-1 text-[#1F6E43] font-medium">
                         <MapPin size={10} /> {scan.location.source}
                       </span>
                     )}
@@ -404,7 +404,7 @@ function Overview({ setActive, scans, scanTotal, summary, incidentTotal, scanLoa
                 <button
                   type="button"
                   onClick={() => onInspectScan(scan)}
-                  className="text-xs text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1"
+                  className="text-xs font-medium text-[#1F5E4B] hover:text-[#17493A] inline-flex items-center gap-1"
                 >
                   <Eye size={13} /> Details
                 </button>
@@ -415,24 +415,24 @@ function Overview({ setActive, scans, scanTotal, summary, incidentTotal, scanLoa
       </div>
 
       {/* Quick Actions */}
-      <div className="rounded-2xl border border-white/10 bg-[#10192d] p-6">
-        <h3 className="mb-4 font-semibold text-white">Quick Actions</h3>
+      <div className="rounded-lg border border-[#E2E4E9] bg-white p-6">
+        <h3 className="mb-4 font-semibold text-[#1A202C]">Quick Actions</h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {[
-            { label: 'Run Scanner', icon: ScanSearch, color: 'text-cyan-400', bg: 'bg-cyan-400/10', tab: 'scanner' },
-            { label: 'Scan History', icon: History, color: 'text-blue-400', bg: 'bg-blue-400/10', tab: 'history' },
-            { label: 'Report Fraud Incident', icon: FileWarning, color: 'text-rose-400', bg: 'bg-rose-400/10', tab: 'incidents' },
-            { label: 'Account Settings', icon: User, color: 'text-amber-400', bg: 'bg-amber-400/10', tab: 'profile' },
-            { label: 'Safety Guide', icon: BookOpen, color: 'text-emerald-400', bg: 'bg-emerald-400/10', tab: 'safety' },
+            { label: 'Run Scanner', icon: ScanSearch, color: 'text-[#1F5E4B]', bg: 'bg-[#ECF4F1]', tab: 'scanner' },
+            { label: 'Scan History', icon: History, color: 'text-[#2B4C7E]', bg: 'bg-[#EEF3F9]', tab: 'history' },
+            { label: 'Report Fraud Incident', icon: FileWarning, color: 'text-[#A62626]', bg: 'bg-[#FDF2F2]', tab: 'incidents' },
+            { label: 'Account Settings', icon: User, color: 'text-[#9A5B13]', bg: 'bg-[#FDF6EC]', tab: 'profile' },
+            { label: 'Safety Guide', icon: BookOpen, color: 'text-[#1F6E43]', bg: 'bg-[#EEF7F1]', tab: 'safety' },
           ].map(({ label, icon: Icon, color, bg, tab }) => (
             <button
               key={label}
               type="button"
               onClick={() => setActive(tab)}
-              className={`flex flex-col items-center gap-2 rounded-xl border border-white/10 ${bg} p-4 transition hover:border-white/20 hover:brightness-110`}
+              className={`flex flex-col items-center gap-2 rounded-lg border border-[#E2E4E9] ${bg} p-4 transition-colors hover:border-[#CBD0D8]`}
             >
-              <Icon size={22} className={color} />
-              <span className="text-xs font-medium text-slate-200 text-center">{label}</span>
+              <Icon size={20} className={color} />
+              <span className="text-xs font-semibold text-[#1A202C] text-center">{label}</span>
             </button>
           ))}
         </div>
@@ -446,16 +446,16 @@ function Overview({ setActive, scans, scanTotal, summary, incidentTotal, scanLoa
 function ScanHistory({ scans, scanLoading, scanError, pagination, onPageChange, onInspectScan }) {
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-white/10 bg-[#10192d] p-6">
+      <div className="rounded-lg border border-[#E2E4E9] bg-white p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-semibold text-white">Personal Scan History</h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <h3 className="font-semibold text-[#1A202C]">Personal Scan History</h3>
+            <p className="text-xs text-[#6B7280] mt-0.5">
               Showing only scans and device Scan Locations belonging to your account.
             </p>
           </div>
           {pagination && (
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-[#6B7280]">
               {pagination.total} scan{pagination.total !== 1 ? 's' : ''} total
             </span>
           )}
@@ -463,25 +463,25 @@ function ScanHistory({ scans, scanLoading, scanError, pagination, onPageChange, 
 
         {scanLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 size={24} className="animate-spin text-slate-500" />
+            <Loader2 size={24} className="animate-spin text-[#6B7280]" />
           </div>
         ) : scanError ? (
-          <div className="flex items-center gap-2.5 rounded-xl border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-sm text-rose-300">
-            <AlertCircle size={15} className="shrink-0 text-rose-400" />
+          <div className="flex items-center gap-2.5 rounded-lg border border-[#EFC5C5] bg-[#FDF2F2] px-4 py-3 text-sm text-[#A62626]">
+            <AlertCircle size={15} className="shrink-0 text-[#A62626]" />
             <span>{scanError}</span>
           </div>
         ) : scans.length === 0 ? (
           <div className="py-12 text-center">
-            <History size={32} className="mx-auto mb-3 text-slate-600" />
-            <p className="text-slate-400">No scan records found.</p>
-            <p className="mt-1 text-xs text-slate-500">Use the Threat Scanner tab to run a scan.</p>
+            <History size={32} className="mx-auto mb-3 text-[#9CA3AF]" />
+            <p className="text-[#4A5568]">No scan records found.</p>
+            <p className="mt-1 text-xs text-[#6B7280]">Use the Threat Scanner tab to run a scan.</p>
           </div>
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-800 text-left text-xs text-slate-400 uppercase tracking-wider">
+                  <tr className="border-b border-[#E2E4E9] text-left text-xs text-[#6B7280] uppercase tracking-wider">
                     <th className="pb-3 pr-4">Type</th>
                     <th className="pb-3 pr-4">Summary</th>
                     <th className="pb-3 pr-4">Risk Level</th>
@@ -496,40 +496,40 @@ function ScanHistory({ scans, scanLoading, scanError, pagination, onPageChange, 
                     const cfg = scanTypeConfig(scan.scanType);
                     const Icon = cfg.icon;
                     return (
-                      <tr key={scan.id} className="border-b border-slate-800/60 last:border-0">
+                      <tr key={scan.id} className="border-b border-[#ECEEF2] last:border-0">
                         <td className="py-3 pr-4 whitespace-nowrap">
                           <span className={`inline-flex items-center gap-1.5 font-medium ${cfg.color}`}>
                             <Icon size={13} /> {cfg.label}
                           </span>
                         </td>
-                        <td className="py-3 pr-4 font-mono text-xs text-slate-300 max-w-[180px] truncate">
+                        <td className="py-3 pr-4 font-mono text-xs text-[#4A5568] max-w-[180px] truncate">
                           {scan.inputSummary || '—'}
                         </td>
                         <td className="py-3 pr-4">
                           <RiskBadge category={scan.riskCategory} />
                         </td>
-                        <td className="py-3 pr-4 font-mono text-sm text-slate-300">
+                        <td className="py-3 pr-4 font-mono text-sm text-[#1A202C]">
                           {scan.riskScore}
                         </td>
                         <td className="py-3 pr-4 text-xs">
                           {scan.location ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-300">
+                            <span className="inline-flex items-center gap-1 rounded border border-[#C6E2D1] bg-[#EEF7F1] px-2 py-0.5 text-[11px] font-medium text-[#1F6E43]">
                               <MapPin size={10} />
                               {scan.location.source}
                               {scan.location.accuracyMeters != null ? ` (±${Math.round(scan.location.accuracyMeters)}m)` : ''}
                             </span>
                           ) : (
-                            <span className="text-slate-500">None</span>
+                            <span className="text-[#6B7280]">None</span>
                           )}
                         </td>
-                        <td className="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">
+                        <td className="py-3 pr-4 text-xs text-[#6B7280] whitespace-nowrap">
                           {new Date(scan.createdAt).toLocaleString()}
                         </td>
                         <td className="py-3 text-right">
                           <button
                             type="button"
                             onClick={() => onInspectScan(scan)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-cyan-300 hover:border-cyan-400/50 hover:text-cyan-200"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#CBD0D8] bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-[#1F5E4B] hover:bg-[#F3F2EE]"
                           >
                             <Eye size={12} /> View
                           </button>
@@ -542,23 +542,23 @@ function ScanHistory({ scans, scanLoading, scanError, pagination, onPageChange, 
             </div>
 
             {pagination && pagination.totalPages > 1 && (
-              <div className="mt-5 flex items-center justify-between border-t border-slate-800 pt-4">
+              <div className="mt-5 flex items-center justify-between border-t border-[#E2E4E9] pt-4">
                 <button
                   type="button"
                   disabled={pagination.page <= 1}
                   onClick={() => onPageChange(pagination.page - 1)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 transition hover:border-slate-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD0D8] bg-white px-3 py-1.5 text-xs text-[#1A202C] transition-colors hover:bg-[#F3F2EE] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft size={13} /> Previous
                 </button>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-[#6B7280]">
                   Page {pagination.page} of {pagination.totalPages}
                 </span>
                 <button
                   type="button"
                   disabled={pagination.page >= pagination.totalPages}
                   onClick={() => onPageChange(pagination.page + 1)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 transition hover:border-slate-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD0D8] bg-white px-3 py-1.5 text-xs text-[#1A202C] transition-colors hover:bg-[#F3F2EE] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Next <ChevronRight size={13} />
                 </button>
@@ -637,29 +637,29 @@ function FraudIncidentsSection({
   return (
     <div className="space-y-6">
       {/* Submission Form */}
-      <div className="rounded-2xl border border-white/10 bg-[#10192d] p-6 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="rounded-lg border border-[#E2E4E9] bg-white p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E4E9] pb-4">
           <div>
-            <h3 className="font-semibold text-white">Submit Fraud Incident Report (Optional)</h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-              Record where an attempted fraud occurred (e.g., merchant city, caller region, or platform origin). This <strong className="text-slate-200">Reported Fraud Location</strong> is manually supplied by you — it is never copied from your device GPS and is always labeled{' '}
-              <span className="text-amber-300 font-medium">&ldquo;Reported by user — not independently verified&rdquo;</span>.
+            <h3 className="font-semibold text-[#1A202C]">Submit Fraud Incident Report (Optional)</h3>
+            <p className="text-xs text-[#4A5568] mt-1 max-w-2xl">
+              Record where an attempted fraud occurred (e.g., merchant city, caller region, or platform origin). This <strong className="text-[#1A202C]">Reported Fraud Location</strong> is manually supplied by you — it is never copied from your device GPS and is always labeled{' '}
+              <span className="text-[#9A5B13] font-medium">&ldquo;Reported by user — not independently verified&rdquo;</span>.
             </p>
           </div>
-          <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300">
+          <span className="rounded border border-[#EED7B4] bg-[#FDF6EC] px-2.5 py-1 text-[11px] font-semibold text-[#9A5B13]">
             Separate from Scan GPS
           </span>
         </div>
 
         {formError && (
-          <div role="alert" className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+          <div role="alert" className="flex items-center gap-2 rounded-lg border border-[#EFC5C5] bg-[#FDF2F2] px-4 py-3 text-xs text-[#A62626]">
             <AlertCircle size={15} className="shrink-0" />
             <span>{formError}</span>
           </div>
         )}
 
         {successMsg && (
-          <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+          <div role="status" className="flex items-center gap-2 rounded-lg border border-[#C6E2D1] bg-[#EEF7F1] px-4 py-3 text-xs text-[#1F6E43]">
             <CheckCircle2 size={15} className="shrink-0" />
             <span>{successMsg}</span>
           </div>
@@ -668,14 +668,14 @@ function FraudIncidentsSection({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label htmlFor="inc-category" className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label htmlFor="inc-category" className="block text-xs font-medium text-[#1A202C] mb-1.5">
                 Fraud Category *
               </label>
               <select
                 id="inc-category"
                 value={fraudCategory}
                 onChange={(e) => setFraudCategory(e.target.value)}
-                className="w-full rounded-xl border border-slate-800 bg-[#080d18] px-3 py-2.5 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-lg border border-[#CBD0D8] bg-white px-3 py-2 text-xs text-[#1A202C] focus:border-[#1F5E4B] focus:outline-none"
               >
                 {FRAUD_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>{cat}</option>
@@ -684,7 +684,7 @@ function FraudIncidentsSection({
             </div>
 
             <div>
-              <label htmlFor="inc-date" className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label htmlFor="inc-date" className="block text-xs font-medium text-[#1A202C] mb-1.5">
                 Incident Date *
               </label>
               <input
@@ -693,19 +693,19 @@ function FraudIncidentsSection({
                 required
                 value={incidentDate}
                 onChange={(e) => setIncidentDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-800 bg-[#080d18] px-3 py-2.5 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-lg border border-[#CBD0D8] bg-white px-3 py-2 text-xs text-[#1A202C] focus:border-[#1F5E4B] focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="inc-scan" className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label htmlFor="inc-scan" className="block text-xs font-medium text-[#1A202C] mb-1.5">
                 Linked Scan (Optional)
               </label>
               <select
                 id="inc-scan"
                 value={scanId}
                 onChange={(e) => setScanId(e.target.value)}
-                className="w-full rounded-xl border border-slate-800 bg-[#080d18] px-3 py-2.5 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-lg border border-[#CBD0D8] bg-white px-3 py-2 text-xs text-[#1A202C] focus:border-[#1F5E4B] focus:outline-none"
               >
                 <option value="">No linked scan</option>
                 {scans.map((s) => (
@@ -719,7 +719,7 @@ function FraudIncidentsSection({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label htmlFor="inc-city" className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label htmlFor="inc-city" className="block text-xs font-medium text-[#1A202C] mb-1.5">
                 Reported Fraud City (Optional)
               </label>
               <input
@@ -728,12 +728,12 @@ function FraudIncidentsSection({
                 value={incidentCity}
                 onChange={(e) => setIncidentCity(e.target.value)}
                 placeholder="e.g., Mumbai"
-                className="w-full rounded-xl border border-slate-800 bg-[#080d18] px-3 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-lg border border-[#CBD0D8] bg-white px-3 py-2 text-xs text-[#1A202C] placeholder:text-[#9CA3AF] focus:border-[#1F5E4B] focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="inc-state" className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label htmlFor="inc-state" className="block text-xs font-medium text-[#1A202C] mb-1.5">
                 Reported Fraud State (Optional)
               </label>
               <input
@@ -742,12 +742,12 @@ function FraudIncidentsSection({
                 value={incidentState}
                 onChange={(e) => setIncidentState(e.target.value)}
                 placeholder="e.g., Maharashtra"
-                className="w-full rounded-xl border border-slate-800 bg-[#080d18] px-3 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-lg border border-[#CBD0D8] bg-white px-3 py-2 text-xs text-[#1A202C] placeholder:text-[#9CA3AF] focus:border-[#1F5E4B] focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="inc-country" className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label htmlFor="inc-country" className="block text-xs font-medium text-[#1A202C] mb-1.5">
                 Country (Optional)
               </label>
               <input
@@ -756,13 +756,13 @@ function FraudIncidentsSection({
                 value={incidentCountry}
                 onChange={(e) => setIncidentCountry(e.target.value)}
                 placeholder="India"
-                className="w-full rounded-xl border border-slate-800 bg-[#080d18] px-3 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-lg border border-[#CBD0D8] bg-white px-3 py-2 text-xs text-[#1A202C] placeholder:text-[#9CA3AF] focus:border-[#1F5E4B] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="inc-ref" className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label htmlFor="inc-ref" className="block text-xs font-medium text-[#1A202C] mb-1.5">
               Non-Sensitive Reference ID / Platform Name (Optional)
             </label>
             <input
@@ -772,12 +772,12 @@ function FraudIncidentsSection({
               value={transactionRef}
               onChange={(e) => setTransactionRef(e.target.value)}
               placeholder="e.g., Fake courier SMS link or merchant display name (NEVER enter PIN/OTP/password)"
-              className="w-full rounded-xl border border-slate-800 bg-[#080d18] px-3 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+              className="w-full rounded-lg border border-[#CBD0D8] bg-white px-3 py-2 text-xs text-[#1A202C] placeholder:text-[#9CA3AF] focus:border-[#1F5E4B] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="inc-desc" className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label htmlFor="inc-desc" className="block text-xs font-medium text-[#1A202C] mb-1.5">
               Incident Summary / What Happened * (Min 10 characters)
             </label>
             <textarea
@@ -789,14 +789,14 @@ function FraudIncidentsSection({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe the deceptive message, fake payment page, or impersonation tactic without sharing secret passwords or OTPs…"
-              className="w-full rounded-xl border border-slate-800 bg-[#080d18] px-3 py-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none resize-y"
+              className="w-full rounded-lg border border-[#CBD0D8] bg-white px-3 py-2 text-xs text-[#1A202C] placeholder:text-[#9CA3AF] focus:border-[#1F5E4B] focus:outline-none resize-y"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-2.5 text-xs font-semibold text-slate-950 hover:bg-cyan-300 disabled:opacity-60 transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#1F5E4B] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#17493A] disabled:opacity-60 transition-colors"
           >
             {submitting ? <Loader2 size={14} className="animate-spin" /> : <FileWarning size={14} />}
             Submit Fraud Incident Report
@@ -805,22 +805,22 @@ function FraudIncidentsSection({
       </div>
 
       {/* My Reported Incidents List */}
-      <div className="rounded-2xl border border-white/10 bg-[#10192d] p-6 space-y-4">
+      <div className="rounded-lg border border-[#E2E4E9] bg-white p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-white">My Reported Fraud Incidents</h3>
-          <span className="text-xs text-slate-400">{incidents.length} report(s)</span>
+          <h3 className="font-semibold text-[#1A202C]">My Reported Fraud Incidents</h3>
+          <span className="text-xs text-[#6B7280]">{incidents.length} report(s)</span>
         </div>
 
         {loading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 size={20} className="animate-spin text-slate-500" />
+            <Loader2 size={20} className="animate-spin text-[#6B7280]" />
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-xs text-rose-300">
+          <div className="rounded-lg border border-[#EFC5C5] bg-[#FDF2F2] px-4 py-3 text-xs text-[#A62626]">
             {error}
           </div>
         ) : incidents.length === 0 ? (
-          <p className="py-6 text-center text-xs text-slate-400">
+          <p className="py-6 text-center text-xs text-[#6B7280]">
             You have not submitted any fraud incident reports yet.
           </p>
         ) : (
@@ -828,33 +828,33 @@ function FraudIncidentsSection({
             {incidents.map((inc) => (
               <div
                 key={inc.id}
-                className="rounded-xl border border-slate-800 bg-[#080d18] p-4 space-y-2 text-xs"
+                className="rounded-lg border border-[#E2E4E9] bg-[#FAF9F6] p-4 space-y-2 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-white">{inc.fraudCategory}</span>
-                    <span className="inline-flex items-center gap-1 text-slate-400">
+                    <span className="font-semibold text-[#1A202C]">{inc.fraudCategory}</span>
+                    <span className="inline-flex items-center gap-1 text-[#6B7280]">
                       <Calendar size={11} />
                       {inc.incidentDate ? String(inc.incidentDate).slice(0, 10) : '—'}
                     </span>
                   </div>
-                  <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                  <span className="rounded border border-[#EED7B4] bg-[#FDF6EC] px-2.5 py-0.5 text-[10px] font-semibold text-[#9A5B13]">
                     {inc.verificationLabel || 'Reported by user — not independently verified'}
                   </span>
                 </div>
 
-                <p className="text-slate-300 leading-relaxed">{inc.description}</p>
+                <p className="text-[#4A5568] leading-relaxed">{inc.description}</p>
 
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-400 pt-1">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#6B7280] pt-1">
                   <span>
-                    <strong className="text-slate-300">Reported Fraud Location:</strong>{' '}
+                    <strong className="text-[#1A202C]">Reported Fraud Location:</strong>{' '}
                     {[inc.incidentCity, inc.incidentState, inc.incidentCountry].filter(Boolean).join(', ') || 'Not specified'}
                   </span>
                   {inc.scanId && (
-                    <span className="text-cyan-300">Linked Scan #{inc.scanId}</span>
+                    <span className="text-[#1F5E4B] font-medium">Linked Scan #{inc.scanId}</span>
                   )}
                   {inc.transactionRef && (
-                    <span>Ref: <code className="text-slate-200">{inc.transactionRef}</code></span>
+                    <span>Ref: <code className="text-[#1A202C]">{inc.transactionRef}</code></span>
                   )}
                 </div>
               </div>
@@ -892,17 +892,17 @@ function MyProfile({ user, onUpdateConsent }) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-white/10 bg-[#10192d] p-6">
-        <h3 className="mb-5 font-semibold text-white">Account &amp; Privacy Settings</h3>
+      <div className="rounded-lg border border-[#E2E4E9] bg-white p-6">
+        <h3 className="mb-5 font-semibold text-[#1A202C]">Account &amp; Privacy Settings</h3>
 
-        <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-800">
-          <div className="h-16 w-16 flex items-center justify-center rounded-2xl bg-cyan-400/20 text-cyan-400 text-2xl font-bold shrink-0">
+        <div className="flex items-center gap-4 mb-6 pb-6 border-b border-[#E2E4E9]">
+          <div className="h-14 w-14 flex items-center justify-center rounded-lg border border-[#C5DDD5] bg-[#ECF4F1] text-[#1F5E4B] text-xl font-bold shrink-0">
             {user?.name?.charAt(0)?.toUpperCase() ?? '?'}
           </div>
           <div>
-            <p className="font-bold text-white">{user?.name}</p>
-            <p className="text-sm text-slate-400">{user?.email}</p>
-            <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] bg-cyan-400/10 text-cyan-300 border border-cyan-400/20 rounded-full px-2 py-0.5">
+            <p className="font-bold text-[#1A202C]">{user?.name}</p>
+            <p className="text-sm text-[#6B7280]">{user?.email}</p>
+            <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium bg-[#ECF4F1] text-[#1F5E4B] border border-[#C5DDD5] rounded px-2 py-0.5">
               <ShieldCheck size={10} /> Authenticated Account
             </span>
           </div>
@@ -925,41 +925,41 @@ function MyProfile({ user, onUpdateConsent }) {
             },
           ].map(({ label, value }) => (
             <div key={label}>
-              <p className="mb-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">{label}</p>
-              <p className="rounded-xl border border-slate-800 bg-[#080d18] px-4 py-3 text-sm text-slate-300">
+              <p className="mb-1.5 text-xs font-semibold text-[#6B7280] uppercase tracking-wider">{label}</p>
+              <p className="rounded-lg border border-[#E2E4E9] bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1A202C]">
                 {value ?? '—'}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-xs text-slate-300 space-y-3">
+        <div className="rounded-lg border border-[#C5DDD5] bg-[#ECF4F1] p-4 text-xs text-[#4A5568] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-semibold text-cyan-300 flex items-center gap-1.5">
+            <p className="font-semibold text-[#1F5E4B] flex items-center gap-1.5">
               <Lock size={14} /> Application-Level Location Consent
             </p>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border ${
+              className={`rounded px-2.5 py-0.5 text-[10px] font-semibold border ${
                 consentGranted
-                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                  : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                  ? 'bg-[#EEF7F1] text-[#1F6E43] border-[#C6E2D1]'
+                  : 'bg-[#FDF6EC] text-[#9A5B13] border-[#EED7B4]'
               }`}
             >
               {consentGranted ? 'Granted' : 'Not Granted / Revoked'}
             </span>
           </div>
-          <p className="text-slate-400 leading-relaxed">
-            Every scan acquires fresh browser GPS (<code className="text-cyan-300">maximumAge: 0</code>) with zero background tracking. Revoking application consent will prompt you again before your next scan.
+          <p className="text-[#4A5568] leading-relaxed">
+            Every scan acquires fresh browser GPS (<code className="text-[#1F5E4B] font-mono">maximumAge: 0</code>) with zero background tracking. Revoking application consent will prompt you again before your next scan.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               disabled={updatingConsent}
               onClick={handleToggleConsent}
-              className={`rounded-xl px-4 py-2 text-xs font-semibold transition border disabled:opacity-50 ${
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors border disabled:opacity-50 ${
                 consentGranted
-                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20'
-                  : 'border-cyan-400/30 bg-cyan-400/15 text-cyan-300 hover:bg-cyan-400/25'
+                  ? 'border-[#EFC5C5] bg-white text-[#A62626] hover:bg-[#FDF2F2]'
+                  : 'border-[#1F5E4B] bg-[#1F5E4B] text-white hover:bg-[#17493A]'
               }`}
             >
               {updatingConsent
@@ -968,14 +968,14 @@ function MyProfile({ user, onUpdateConsent }) {
                 ? 'Revoke Location Consent'
                 : 'Grant Location Consent'}
             </button>
-            <Link to="/privacy-policy" className="text-cyan-400 underline hover:text-cyan-300">
+            <Link to="/privacy-policy" className="text-[#1F5E4B] font-medium underline hover:text-[#17493A]">
               Privacy Policy
             </Link>
-            <Link to="/terms" className="text-cyan-400 underline hover:text-cyan-300">
+            <Link to="/terms" className="text-[#1F5E4B] font-medium underline hover:text-[#17493A]">
               Terms &amp; Conditions
             </Link>
           </div>
-          {consentMessage && <p className="text-[11px] text-cyan-200">{consentMessage}</p>}
+          {consentMessage && <p className="text-[11px] font-medium text-[#1F5E4B]">{consentMessage}</p>}
         </div>
       </div>
     </div>
@@ -986,14 +986,14 @@ function MyProfile({ user, onUpdateConsent }) {
 
 function SafetySection() {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#10192d] p-6 space-y-4">
-      <h3 className="font-semibold text-white">Cyber Safety &amp; Helpline Resources</h3>
-      <p className="text-sm text-slate-300">
-        If you suspect financial cyber fraud, call National Cyber Crime Helpline <strong className="text-white">1930</strong> immediately and report via <strong className="text-cyan-300">cybercrime.gov.in</strong>.
+    <div className="rounded-lg border border-[#E2E4E9] bg-white p-6 space-y-4">
+      <h3 className="font-semibold text-[#1A202C]">Cyber Safety &amp; Helpline Resources</h3>
+      <p className="text-sm text-[#4A5568]">
+        If you suspect financial cyber fraud, call National Cyber Crime Helpline <strong className="text-[#1A202C]">1930</strong> immediately and report via <strong className="text-[#1F5E4B]">cybercrime.gov.in</strong>.
       </p>
       <Link
         to="/safety-guide"
-        className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300 transition"
+        className="inline-flex items-center gap-2 rounded-lg bg-[#1F5E4B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#17493A] transition-colors"
       >
         Open Full Safety Guide <ExternalLink size={14} />
       </Link>
@@ -1105,7 +1105,7 @@ export default function UserDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080d18] text-slate-100 flex">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#1A202C] flex">
       <Sidebar
         active={active}
         setActive={handleSelectTab}
@@ -1116,22 +1116,22 @@ export default function UserDashboard() {
       />
 
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="flex items-center gap-3 border-b border-white/10 bg-[#080d18]/80 px-5 py-4 backdrop-blur-sm sticky top-0 z-10">
+        <header className="flex items-center gap-3 border-b border-[#E2E4E9] bg-white px-5 py-4 sticky top-0 z-10">
           <button
             type="button"
             aria-label="Open sidebar"
             onClick={() => setSidebarOpen(true)}
-            className="rounded-lg border border-white/10 p-2 text-slate-400 hover:text-white hover:bg-white/5 lg:hidden"
+            className="rounded-lg border border-[#E2E4E9] p-2 text-[#4A5568] hover:text-[#1A202C] hover:bg-[#F3F2EE] lg:hidden"
           >
             <Menu size={20} />
           </button>
           <div className="flex-1 min-w-0">
-            <h1 className="text-base font-bold text-white truncate">{SECTION_TITLES[active]}</h1>
-            <p className="text-xs text-slate-400 hidden sm:block">
+            <h1 className="text-base font-bold text-[#1A202C] truncate">{SECTION_TITLES[active]}</h1>
+            <p className="text-xs text-[#6B7280] hidden sm:block">
               {user?.name} · CyberShield User Console
             </p>
           </div>
-          <Link to="/" className="text-xs text-slate-400 hover:text-cyan-400 transition shrink-0">
+          <Link to="/" className="text-xs font-medium text-[#4A5568] hover:text-[#1F5E4B] transition-colors shrink-0">
             ← Home
           </Link>
         </header>
@@ -1150,7 +1150,7 @@ export default function UserDashboard() {
           )}
 
           {active === 'scanner' && (
-            <div className="rounded-2xl overflow-hidden border border-white/10">
+            <div className="rounded-xl overflow-hidden border border-[#E2E4E9]">
               <UnifiedScanner />
             </div>
           )}

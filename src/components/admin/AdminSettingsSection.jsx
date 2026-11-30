@@ -49,20 +49,20 @@ export default function AdminSettingsSection() {
           <div>
             <h4 className={`text-sm font-semibold ${textPrimary}`}>Interface Theme Mode</h4>
             <p className={`text-xs ${textMuted} mt-0.5`}>
-              Switch between High-Contrast Cybersecurity Dark Theme and High-Legibility Light Theme
+              Switch between Editorial Light Theme and Muted Graphite Dark Theme
             </p>
           </div>
 
-          <div className="flex items-center gap-2 p-1.5 rounded-2xl border border-inherit bg-black/5 dark:bg-white/5">
+          <div className={`flex items-center gap-1.5 p-1 rounded-lg border ${border} ${isDark ? 'bg-[#141619]' : 'bg-[#F3F2EE]'}`}>
             <button
               type="button"
               onClick={() => {
                 if (!isDark) toggleTheme();
               }}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                 isDark
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#1F5E4B] text-white'
+                  : 'text-[#4A5568] hover:text-[#1A202C]'
               }`}
             >
               <Moon size={14} />
@@ -74,10 +74,10 @@ export default function AdminSettingsSection() {
               onClick={() => {
                 if (isDark) toggleTheme();
               }}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                 !isDark
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#1F5E4B] text-white'
+                  : 'text-[#9CA3AF] hover:text-white'
               }`}
             >
               <Sun size={14} />
@@ -90,35 +90,35 @@ export default function AdminSettingsSection() {
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-inherit">
           <div
             onClick={() => { if (!isDark) toggleTheme(); }}
-            className={`p-4 rounded-xl border cursor-pointer transition-all ${
-              isDark ? 'border-emerald-500/50 bg-[#080e1d] shadow-[0_0_15px_rgba(16,185,129,0.15)]' : 'border-slate-800 bg-[#0b1325] opacity-60'
+            className={`p-4 rounded-lg border cursor-pointer transition-colors ${
+              isDark ? 'border-[#72A894] bg-[#141619]' : 'border-[#E2E4E9] bg-[#181A1F] opacity-70 hover:opacity-100'
             }`}
           >
-            <div className="flex items-center justify-between text-xs font-semibold text-white mb-2">
-              <span className="flex items-center gap-1.5 text-emerald-400">
-                <Moon size={14} /> CyberShield Dark (Default)
+            <div className="flex items-center justify-between text-xs font-semibold text-[#F3F4F6] mb-2">
+              <span className="flex items-center gap-1.5 text-[#84B8A5]">
+                <Moon size={14} /> Graphite Dark
               </span>
-              {isDark && <CheckCircle2 size={14} className="text-emerald-400" />}
+              {isDark && <CheckCircle2 size={14} className="text-[#84B8A5]" />}
             </div>
-            <p className="text-[11px] text-slate-400">
-              Deep navy-black palette with neon green accents and high-contrast threat gauges.
+            <p className="text-[11px] text-[#9CA3AF]">
+              Muted charcoal-graphite surfaces with sage-pine indicators for low-light environments.
             </p>
           </div>
 
           <div
             onClick={() => { if (isDark) toggleTheme(); }}
-            className={`p-4 rounded-xl border cursor-pointer transition-all ${
-              !isDark ? 'border-blue-500 bg-white shadow-md' : 'border-slate-200 bg-slate-100 opacity-60'
+            className={`p-4 rounded-lg border cursor-pointer transition-colors ${
+              !isDark ? 'border-[#1F5E4B] bg-[#FAF9F6]' : 'border-[#2A2E35] bg-[#FAF9F6] opacity-70 hover:opacity-100'
             }`}
           >
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-900 mb-2">
-              <span className="flex items-center gap-1.5 text-blue-600">
-                <Sun size={14} /> Crisp Enterprise Light
+            <div className="flex items-center justify-between text-xs font-semibold text-[#1A202C] mb-2">
+              <span className="flex items-center gap-1.5 text-[#1F5E4B]">
+                <Sun size={14} /> Warm Editorial Light (Default)
               </span>
-              {!isDark && <CheckCircle2 size={14} className="text-blue-600" />}
+              {!isDark && <CheckCircle2 size={14} className="text-[#1F5E4B]" />}
             </div>
-            <p className="text-[11px] text-slate-600">
-              Clean white background with royal blue indicators for illuminated workspace environments.
+            <p className="text-[11px] text-[#4A5568]">
+              Warm off-white canvas with crisp stone borders and deep forest accents matching the main site.
             </p>
           </div>
         </div>
@@ -140,16 +140,18 @@ export default function AdminSettingsSection() {
           <div className="space-y-1">
             <span className={`text-xs ${textMuted}`}>System Role:</span>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+              <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border ${
+                isDark ? 'bg-[#A62626]/20 text-[#E59292] border-[#8C2828]' : 'bg-[#FDF2F2] text-[#A62626] border-[#EFC5C5]'
+              }`}>
                 <Shield size={12} className="mr-1" /> Administrator
               </span>
-              <span className="text-xs text-slate-500">ID: #{user?.id || '—'}</span>
+              <span className={`text-xs ${textMuted}`}>ID: #{user?.id || '—'}</span>
             </div>
           </div>
 
           <div className="space-y-1">
             <span className={`text-xs ${textMuted}`}>Authentication Token:</span>
-            <p className="text-xs text-emerald-400 font-mono flex items-center gap-1.5">
+            <p className={`text-xs font-mono flex items-center gap-1.5 ${isDark ? 'text-[#84B8A5]' : 'text-[#1F6E43]'}`}>
               <Lock size={12} /> HttpOnly Cookie (Secure & Tamper-Proof)
             </p>
           </div>
@@ -167,8 +169,8 @@ export default function AdminSettingsSection() {
             <select
               value={defaultLimit}
               onChange={(e) => setDefaultLimit(e.target.value)}
-              className={`rounded-xl px-3 py-1.5 text-xs border focus:outline-none ${
-                isDark ? 'bg-slate-900 border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900'
+              className={`rounded-lg px-3 py-1.5 text-xs border focus:outline-none ${
+                isDark ? 'bg-[#141619] border-[#2A2E35] text-[#F3F4F6]' : 'bg-white border-[#CBD0D8] text-[#1A202C]'
               }`}
             >
               <option value="10">10 records</option>
@@ -186,7 +188,7 @@ export default function AdminSettingsSection() {
             <input
               type="checkbox"
               defaultChecked
-              className="h-4 w-4 rounded accent-emerald-500 cursor-pointer"
+              className="h-4 w-4 rounded accent-[#1F5E4B] cursor-pointer"
             />
           </div>
 
@@ -194,16 +196,12 @@ export default function AdminSettingsSection() {
             <button
               type="button"
               onClick={handleSavePreferences}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
-                isDark
-                  ? 'bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold'
-                  : 'bg-blue-600 hover:bg-blue-700 text-white'
-              }`}
+              className="px-4 py-2 rounded-lg text-xs font-semibold transition-colors bg-[#1F5E4B] hover:bg-[#17493A] text-white"
             >
               Save Preferences
             </button>
             {saveFeedback && (
-              <span className="text-xs text-emerald-400 flex items-center gap-1">
+              <span className={`text-xs flex items-center gap-1 font-medium ${isDark ? 'text-[#84B8A5]' : 'text-[#1F6E43]'}`}>
                 <CheckCircle2 size={13} /> Preferences applied!
               </span>
             )}
@@ -225,7 +223,11 @@ export default function AdminSettingsSection() {
             type="button"
             id="admin-settings-logout"
             onClick={logout}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition shrink-0"
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold border transition-colors shrink-0 ${
+              isDark
+                ? 'text-[#E59292] bg-[#A62626]/20 hover:bg-[#A62626]/30 border-[#8C2828]'
+                : 'text-[#A62626] bg-[#FDF2F2] hover:bg-[#F9E3E3] border-[#EFC5C5]'
+            }`}
           >
             <LogOut size={14} />
             Sign Out of Admin Console

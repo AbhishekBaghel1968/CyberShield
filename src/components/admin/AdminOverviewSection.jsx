@@ -88,10 +88,10 @@ export default function AdminOverviewSection({ onNavigateTab }) {
 
   // Format Scan Type Data for Recharts
   const scanTypeData = [
-    { type: 'URL', count: stats?.byType?.url ?? 0, color: '#06b6d4' },
-    { type: 'SMS', count: stats?.byType?.sms ?? 0, color: '#8b5cf6' },
-    { type: 'Email', count: stats?.byType?.email ?? 0, color: '#f59e0b' },
-    { type: 'UPI', count: stats?.byType?.upi ?? 0, color: '#ec4899' },
+    { type: 'URL', count: stats?.byType?.url ?? 0, color: '#1F5E4B' },
+    { type: 'SMS', count: stats?.byType?.sms ?? 0, color: '#2B4C7E' },
+    { type: 'Email', count: stats?.byType?.email ?? 0, color: '#9A5B13' },
+    { type: 'UPI', count: stats?.byType?.upi ?? 0, color: '#A62626' },
   ];
 
   // Format Risk Category Data for Recharts
@@ -99,19 +99,19 @@ export default function AdminOverviewSection({ onNavigateTab }) {
     {
       name: 'Low Risk',
       value: stats?.byRisk?.['Low Risk Indicators'] ?? 0,
-      color: '#10b981', // Emerald
+      color: '#1F6E43',
       range: '0–29',
     },
     {
       name: 'Suspicious',
       value: stats?.byRisk?.['Suspicious'] ?? 0,
-      color: '#f59e0b', // Amber
+      color: '#B46916',
       range: '30–59',
     },
     {
       name: 'High Risk',
       value: stats?.byRisk?.['High Risk Indicators'] ?? 0,
-      color: '#ef4444', // Rose / Red (risk_score >= 60)
+      color: '#A62626',
       range: '60–100',
     },
   ];
@@ -171,7 +171,7 @@ export default function AdminOverviewSection({ onNavigateTab }) {
               type="button"
               onClick={() => onNavigateTab?.('scans')}
               className={`text-xs font-semibold flex items-center gap-1 ${
-                isDark ? 'text-emerald-400 hover:text-emerald-300' : 'text-blue-600 hover:text-blue-700'
+                isDark ? 'text-[#84B8A5] hover:text-[#A3CCBD]' : 'text-[#1F5E4B] hover:text-[#17493A]'
               }`}
             >
               View Scans <ArrowUpRight size={13} />
@@ -239,9 +239,11 @@ export default function AdminOverviewSection({ onNavigateTab }) {
                 type="button"
                 onClick={() => onNavigateTab?.('scans', { scanType: item.type.toLowerCase() })}
                 title={`Filter scans by ${item.type}`}
-                className="p-1.5 rounded-xl transition hover:bg-white/5 focus:outline-none focus:ring-1 focus:ring-emerald-400 group cursor-pointer"
+                className={`p-1.5 rounded-md transition-colors focus:outline-none focus:ring-1 focus:ring-[#1F5E4B] group cursor-pointer ${
+                  isDark ? 'hover:bg-[#22262C]' : 'hover:bg-[#F3F2EE]'
+                }`}
               >
-                <span className="text-[11px] font-medium opacity-70 group-hover:opacity-100 block">{item.type}</span>
+                <span className={`text-[11px] font-medium block ${textMuted}`}>{item.type}</span>
                 <span className={`text-sm font-bold ${textPrimary}`}>{item.count}</span>
               </button>
             ))}
@@ -253,7 +255,7 @@ export default function AdminOverviewSection({ onNavigateTab }) {
           header="Threat Risk Distribution"
           titleIcon={PieIcon}
           action={
-            <span className="text-xs px-2 py-0.5 rounded-full font-mono bg-black/10 border border-inherit">
+            <span className={`text-xs px-2 py-0.5 rounded font-mono border ${border} ${isDark ? 'bg-[#141619]' : 'bg-[#F3F2EE]'} ${textPrimary}`}>
               {stats?.totalScans ?? 0} Scans
             </span>
           }
@@ -326,7 +328,9 @@ export default function AdminOverviewSection({ onNavigateTab }) {
                   onNavigateTab?.('scans', { riskCategory: categoryMap[item.name] });
                 }}
                 title={`Filter scans by ${item.name}`}
-                className="p-1.5 rounded-xl transition hover:bg-white/5 flex flex-col items-center focus:outline-none focus:ring-1 focus:ring-emerald-400 group cursor-pointer"
+                className={`p-1.5 rounded-md transition-colors flex flex-col items-center focus:outline-none focus:ring-1 focus:ring-[#1F5E4B] group cursor-pointer ${
+                  isDark ? 'hover:bg-[#22262C]' : 'hover:bg-[#F3F2EE]'
+                }`}
               >
                 <span className="font-semibold text-xs" style={{ color: item.color }}>
                   {item.name}
@@ -337,7 +341,7 @@ export default function AdminOverviewSection({ onNavigateTab }) {
                     ({totalCategorizedScans > 0 ? Math.round((item.value / totalCategorizedScans) * 100) : 0}%)
                   </span>
                 </span>
-                <span className="text-[10px] text-slate-500">Score {item.range}</span>
+                <span className={`text-[10px] ${textMuted}`}>Score {item.range}</span>
               </button>
             ))}
           </div>
@@ -347,8 +351,10 @@ export default function AdminOverviewSection({ onNavigateTab }) {
       {/* CyberShield System Status & Threshold Guide */}
       <AdminCard header="CyberShield Threat Scoring Standards" titleIcon={Activity}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className={`p-4 rounded-xl border ${border} flex items-start gap-3`}>
-            <div className="rounded-lg p-2 bg-emerald-500/15 text-emerald-400 shrink-0">
+          <div className={`p-4 rounded-lg border ${border} flex items-start gap-3`}>
+            <div className={`rounded-md border p-2 shrink-0 ${
+              isDark ? 'border-[#2F6E59] bg-[#1F5E4B]/20 text-[#84B8A5]' : 'border-[#C6E2D1] bg-[#EEF7F1] text-[#1F6E43]'
+            }`}>
               <ShieldCheck size={20} />
             </div>
             <div>
@@ -359,8 +365,10 @@ export default function AdminOverviewSection({ onNavigateTab }) {
             </div>
           </div>
 
-          <div className={`p-4 rounded-xl border ${border} flex items-start gap-3`}>
-            <div className="rounded-lg p-2 bg-amber-500/15 text-amber-400 shrink-0">
+          <div className={`p-4 rounded-lg border ${border} flex items-start gap-3`}>
+            <div className={`rounded-md border p-2 shrink-0 ${
+              isDark ? 'border-[#8A5415] bg-[#9A5B13]/20 text-[#E0AF6F]' : 'border-[#EED7B4] bg-[#FDF6EC] text-[#9A5B13]'
+            }`}>
               <Shield size={20} />
             </div>
             <div>
@@ -371,8 +379,10 @@ export default function AdminOverviewSection({ onNavigateTab }) {
             </div>
           </div>
 
-          <div className={`p-4 rounded-xl border ${border} flex items-start gap-3`}>
-            <div className="rounded-lg p-2 bg-rose-500/15 text-rose-400 shrink-0">
+          <div className={`p-4 rounded-lg border ${border} flex items-start gap-3`}>
+            <div className={`rounded-md border p-2 shrink-0 ${
+              isDark ? 'border-[#8C2828] bg-[#A62626]/20 text-[#E59292]' : 'border-[#EFC5C5] bg-[#FDF2F2] text-[#A62626]'
+            }`}>
               <ShieldAlert size={20} />
             </div>
             <div>

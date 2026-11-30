@@ -45,15 +45,15 @@ class AdminErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-center my-6">
-          <h3 className="text-base font-bold text-rose-300 mb-2">Section Failed to Render</h3>
-          <p className="text-xs text-slate-300 max-w-md mx-auto mb-4">
+        <div className="rounded-xl border border-[#EFC5C5] bg-[#FDF2F2] p-6 text-center my-6">
+          <h3 className="text-base font-bold text-[#A62626] mb-2">Section Failed to Render</h3>
+          <p className="text-xs text-[#4A5568] max-w-md mx-auto mb-4">
             {this.state.error?.message || 'An unexpected rendering error occurred in this dashboard section.'}
           </p>
           <button
             type="button"
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer"
+            className="px-4 py-2 rounded-md text-xs font-semibold bg-[#A62626] hover:bg-[#8B1E1E] text-white transition cursor-pointer"
           >
             Retry Loading Section
           </button>

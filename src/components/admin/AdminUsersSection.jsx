@@ -125,20 +125,16 @@ export default function AdminUsersSection({ searchParams, setSearchParams }) {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search user by name or email..."
-                className={`w-full pl-9 pr-3 py-2 rounded-xl text-xs border transition focus:outline-none focus:ring-2 ${
+                className={`w-full pl-9 pr-3 py-2 rounded-lg text-xs border transition-colors focus:outline-none focus:ring-2 ${
                   isDark
-                    ? 'bg-slate-900/80 border-white/10 text-white focus:ring-emerald-400/30'
-                    : 'bg-slate-50 border-slate-200 text-slate-900 focus:ring-blue-500/30'
+                    ? 'bg-[#141619] border-[#2A2E35] text-[#F3F4F6] focus:border-[#72A894] focus:ring-[#72A894]/20'
+                    : 'bg-[#FAF9F6] border-[#CBD0D8] text-[#1A202C] focus:border-[#1F5E4B] focus:ring-[#1F5E4B]/15'
                 }`}
               />
             </div>
             <button
               type="submit"
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
-                isDark
-                  ? 'bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-[0_0_15px_rgba(16,185,129,0.25)]'
-                  : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
-              }`}
+              className="px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors shrink-0 bg-[#1F5E4B] hover:bg-[#17493A] text-white"
             >
               Search
             </button>
@@ -146,7 +142,7 @@ export default function AdminUsersSection({ searchParams, setSearchParams }) {
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="px-2.5 py-2 text-xs font-medium text-slate-400 hover:text-white"
+                className={`px-2.5 py-2 text-xs font-medium ${textMuted} hover:${textPrimary}`}
               >
                 Clear
               </button>
@@ -164,10 +160,10 @@ export default function AdminUsersSection({ searchParams, setSearchParams }) {
                   setRoleFilter(e.target.value);
                   setPage(1);
                 }}
-                className={`rounded-xl px-2.5 py-2 text-xs border focus:outline-none ${
+                className={`rounded-lg px-2.5 py-2 text-xs border focus:outline-none ${
                   isDark
-                    ? 'bg-slate-900 border-white/10 text-slate-200'
-                    : 'bg-white border-slate-200 text-slate-800'
+                    ? 'bg-[#141619] border-[#2A2E35] text-[#F3F4F6]'
+                    : 'bg-white border-[#CBD0D8] text-[#1A202C]'
                 }`}
               >
                 <option value="">All Roles</option>
@@ -185,10 +181,10 @@ export default function AdminUsersSection({ searchParams, setSearchParams }) {
                   setLimit(Number(e.target.value));
                   setPage(1);
                 }}
-                className={`rounded-xl px-2 py-2 text-xs border focus:outline-none ${
+                className={`rounded-lg px-2 py-2 text-xs border focus:outline-none ${
                   isDark
-                    ? 'bg-slate-900 border-white/10 text-slate-200'
-                    : 'bg-white border-slate-200 text-slate-800'
+                    ? 'bg-[#141619] border-[#2A2E35] text-[#F3F4F6]'
+                    : 'bg-white border-[#CBD0D8] text-[#1A202C]'
                 }`}
               >
                 <option value="10">10</option>
@@ -203,10 +199,10 @@ export default function AdminUsersSection({ searchParams, setSearchParams }) {
               type="button"
               onClick={fetchUsers}
               title="Refresh users list"
-              className={`p-2 rounded-xl border transition ${
+              className={`p-2 rounded-lg border transition-colors ${
                 isDark
-                  ? 'border-white/10 bg-slate-900/60 text-slate-300 hover:bg-slate-800'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  ? 'border-[#2A2E35] bg-[#1B1E23] text-[#CBD5E1] hover:bg-[#22262C]'
+                  : 'border-[#CBD0D8] bg-white text-[#4A5568] hover:bg-[#F3F2EE]'
               }`}
             >
               <RotateCcw size={15} className={loading ? 'animate-spin' : ''} />
@@ -267,11 +263,11 @@ export default function AdminUsersSection({ searchParams, setSearchParams }) {
                     <tr
                       key={user.id}
                       className={`transition-colors ${
-                        isDark ? 'hover:bg-white/[0.02]' : 'hover:bg-slate-50'
+                        isDark ? 'hover:bg-[#22262C]/60' : 'hover:bg-[#FAF9F6]'
                       }`}
                     >
                       {/* ID */}
-                      <td className="py-3.5 px-3 font-mono text-[11px] text-slate-400">
+                      <td className={`py-3.5 px-3 font-mono text-[11px] ${textMuted}`}>
                         #{user.id}
                       </td>
 
@@ -279,12 +275,12 @@ export default function AdminUsersSection({ searchParams, setSearchParams }) {
                       <td className="py-3.5 px-3">
                         <div className="flex items-center gap-2.5">
                           <div
-                            className={`h-7 w-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
+                            className={`h-7 w-7 rounded-md border flex items-center justify-center font-bold text-xs shrink-0 ${
                               user.role === 'admin'
-                                ? 'bg-rose-500/20 text-rose-300'
+                                ? isDark ? 'border-[#8C2828] bg-[#A62626]/20 text-[#E59292]' : 'border-[#EFC5C5] bg-[#FDF2F2] text-[#A62626]'
                                 : isDark
-                                ? 'bg-slate-800 text-slate-300'
-                                : 'bg-slate-200 text-slate-700'
+                                ? 'border-[#2A2E35] bg-[#22262C] text-[#CBD5E1]'
+                                : 'border-[#E2E4E9] bg-[#F3F2EE] text-[#1A202C]'
                             }`}
                           >
                             {initial}
@@ -312,15 +308,17 @@ export default function AdminUsersSection({ searchParams, setSearchParams }) {
                             type="button"
                             onClick={() => handleViewUserScans(user.id)}
                             title={`View ${user.scanCount} scans by ${user.name}`}
-                            className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg transition hover:bg-emerald-500/10 text-emerald-400 group cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                            className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md transition-colors group cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#1F5E4B] ${
+                              isDark ? 'text-[#84B8A5] hover:bg-[#1F5E4B]/20' : 'text-[#1F5E4B] hover:bg-[#ECF4F1]'
+                            }`}
                           >
-                            <ScanSearch size={13} className="text-emerald-400" />
+                            <ScanSearch size={13} />
                             <span className="font-semibold text-xs underline decoration-dotted">
                               {user.scanCount} scans
                             </span>
                           </button>
                         ) : (
-                          <div className="flex items-center gap-1.5 text-slate-500">
+                          <div className={`flex items-center gap-1.5 ${textMuted}`}>
                             <ScanSearch size={13} />
                             <span>0</span>
                           </div>

@@ -81,12 +81,12 @@ export default function AdminAnalyticsSection() {
     totalScans: item.totalScans ?? 0,
     color:
       item.scanType === 'url'
-        ? '#06b6d4'
+        ? '#1F5E4B'
         : item.scanType === 'sms'
-        ? '#8b5cf6'
+        ? '#2B4C7E'
         : item.scanType === 'email'
-        ? '#f59e0b'
-        : '#ec4899',
+        ? '#9A5B13'
+        : '#A62626',
   }));
 
   return (
@@ -95,7 +95,7 @@ export default function AdminAnalyticsSection() {
       <AdminCard>
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Calendar size={18} className={isDark ? 'text-emerald-400' : 'text-blue-600'} />
+            <Calendar size={18} className={isDark ? 'text-[#84B8A5]' : 'text-[#1F5E4B]'} />
             <div>
               <h3 className={`font-semibold text-sm ${textPrimary}`}>Threat Analytics Window</h3>
               <p className={`text-xs ${textMuted}`}>Select retrospective analysis period</p>
@@ -112,14 +112,12 @@ export default function AdminAnalyticsSection() {
                 key={option.value}
                 type="button"
                 onClick={() => setDays(option.value)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
                   days === option.value
-                    ? isDark
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                      : 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                    ? 'bg-[#1F5E4B] text-white border-[#1F5E4B]'
                     : isDark
-                    ? 'bg-slate-900 border-white/10 text-slate-400 hover:text-white hover:bg-slate-800'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    ? 'bg-[#141619] border-[#2A2E35] text-[#9CA3AF] hover:text-white hover:bg-[#22262C]'
+                    : 'bg-white border-[#CBD0D8] text-[#4A5568] hover:bg-[#F3F2EE]'
                 }`}
               >
                 {option.label}
@@ -130,10 +128,10 @@ export default function AdminAnalyticsSection() {
               type="button"
               onClick={fetchAnalytics}
               title="Refresh analytics data"
-              className={`p-1.5 rounded-xl border transition ${
+              className={`p-1.5 rounded-lg border transition-colors ${
                 isDark
-                  ? 'border-white/10 bg-slate-900 text-slate-300 hover:bg-slate-800'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  ? 'border-[#2A2E35] bg-[#1B1E23] text-[#CBD5E1] hover:bg-[#22262C]'
+                  : 'border-[#CBD0D8] bg-white text-[#4A5568] hover:bg-[#F3F2EE]'
               }`}
             >
               <RotateCcw size={15} className={loading ? 'animate-spin' : ''} />
@@ -180,11 +178,11 @@ export default function AdminAnalyticsSection() {
         action={
           <div className="flex items-center gap-3 text-xs">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-cyan-400" />
+              <span className="h-2 w-2 rounded-full bg-[#1F5E4B]" />
               <span className={textMuted}>Total Scans</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-rose-500" />
+              <span className="h-2 w-2 rounded-full bg-[#A62626]" />
               <span className={textMuted}>High Risk (≥60)</span>
             </span>
           </div>
@@ -207,12 +205,12 @@ export default function AdminAnalyticsSection() {
               <AreaChart data={dailyTrends} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
                 <defs>
                   <linearGradient id="totalScansGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#06b6d4" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#1F5E4B" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#1F5E4B" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="highRiskGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ef4444" stopOpacity={0.5} />
-                    <stop offset="95%" stopColor="#ef4444" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#A62626" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#A62626" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
@@ -232,7 +230,7 @@ export default function AdminAnalyticsSection() {
                   contentStyle={{
                     backgroundColor: chartColors.tooltipBg,
                     borderColor: chartColors.tooltipBorder,
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     color: chartColors.tooltipText,
                     fontSize: '12px',
                   }}
@@ -244,7 +242,7 @@ export default function AdminAnalyticsSection() {
                 <Area
                   type="monotone"
                   dataKey="scanCount"
-                  stroke="#06b6d4"
+                  stroke={isDark ? '#72A894' : '#1F5E4B'}
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#totalScansGrad)"
@@ -252,7 +250,7 @@ export default function AdminAnalyticsSection() {
                 <Area
                   type="monotone"
                   dataKey="highRiskCount"
-                  stroke="#ef4444"
+                  stroke={isDark ? '#DF7A7A' : '#A62626'}
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#highRiskGrad)"
@@ -314,12 +312,12 @@ export default function AdminAnalyticsSection() {
 
         <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3 border-t border-inherit pt-3">
           {formattedAvgRisk.map((item) => (
-            <div key={item.name} className="p-2.5 rounded-xl border border-inherit text-center">
+            <div key={item.name} className="p-2.5 rounded-lg border border-inherit text-center">
               <span className="text-[11px] font-semibold opacity-70 block">{item.name}</span>
               <span className="text-base font-bold font-mono" style={{ color: item.color }}>
                 {item.avgScore}
               </span>
-              <span className="text-[10px] text-slate-500 block">
+              <span className="text-[10px] opacity-65 block">
                 {item.totalScans} {item.totalScans === 1 ? 'scan' : 'scans'}
               </span>
             </div>

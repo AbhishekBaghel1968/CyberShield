@@ -1,13 +1,9 @@
 /**
- * CyberShield Phase 5.4 — Admin Theme Context
+ * CyberShield — Admin Theme Context
  *
- * Manages Dark/Light theme mode specifically for the Admin Dashboard.
- *
- * Themes:
- *  - Dark: Navy/black background, neon green accents, white text, subtle borders.
- *  - Light: White/light-slate background, blue accents, grey borders, dark text.
- *
- * Persists user preference to localStorage ('cybershield_admin_theme').
+ * Manages Light/Dark theme mode for the Admin Dashboard.
+ * Defaults to cohesive editorial light mode (#FAF9F6 / #FFFFFF / #1F5E4B)
+ * with an understated graphite dark mode option (#141619 / #1B1E23 / #72A894).
  */
 
 import { createContext, useContext, useState, useEffect } from 'react';
@@ -24,7 +20,7 @@ export function AdminThemeProvider({ children }) {
     } catch {
       // Ignore localStorage errors (e.g. private browsing)
     }
-    return 'dark'; // Default to dark theme for cybersecurity dashboard
+    return 'light';
   });
 
   useEffect(() => {
@@ -41,40 +37,32 @@ export function AdminThemeProvider({ children }) {
 
   const isDark = theme === 'dark';
 
-  // Computed theme styles for convenient component consumption
   const themeStyles = {
     theme,
     isDark,
     toggleTheme,
-    // Root container background
-    bgRoot: isDark ? 'bg-[#060b16]' : 'bg-[#f8fafc]',
-    // Card background
-    bgCard: isDark ? 'bg-[#0c1527]' : 'bg-white',
-    // Secondary container background (sidebar, headers)
-    bgSecondary: isDark ? 'bg-[#09101f]' : 'bg-white',
-    // Subtle border color
-    border: isDark ? 'border-white/10' : 'border-slate-200',
-    borderSubtle: isDark ? 'border-white/5' : 'border-slate-100',
-    // Text colors
-    textPrimary: isDark ? 'text-white' : 'text-slate-900',
-    textSecondary: isDark ? 'text-slate-300' : 'text-slate-600',
-    textMuted: isDark ? 'text-slate-400' : 'text-slate-500',
-    // Accents
-    accentText: isDark ? 'text-emerald-400' : 'text-blue-600',
-    accentBg: isDark ? 'bg-emerald-500/10' : 'bg-blue-50',
-    accentBorder: isDark ? 'border-emerald-500/30' : 'border-blue-200',
-    accentGlow: isDark ? 'shadow-[0_0_20px_rgba(16,185,129,0.2)]' : 'shadow-md',
-    // Chart palette
+    bgRoot: isDark ? 'bg-[#141619]' : 'bg-[#FAF9F6]',
+    bgCard: isDark ? 'bg-[#1B1E23]' : 'bg-white',
+    bgSecondary: isDark ? 'bg-[#17191E]' : 'bg-[#F3F2EE]',
+    border: isDark ? 'border-[#2A2E35]' : 'border-[#E2E4E9]',
+    borderSubtle: isDark ? 'border-[#22262C]' : 'border-[#ECEEF2]',
+    textPrimary: isDark ? 'text-[#F3F4F6]' : 'text-[#1A202C]',
+    textSecondary: isDark ? 'text-[#CBD5E1]' : 'text-[#4A5568]',
+    textMuted: isDark ? 'text-[#9CA3AF]' : 'text-[#6B7280]',
+    accentText: isDark ? 'text-[#7BB8A4]' : 'text-[#1F5E4B]',
+    accentBg: isDark ? 'bg-[#1F5E4B]/20' : 'bg-[#ECF4F1]',
+    accentBorder: isDark ? 'border-[#2F6E59]/50' : 'border-[#C5DDD5]',
+    accentGlow: '',
     chartColors: {
-      primary: isDark ? '#10b981' : '#2563eb',
-      secondary: isDark ? '#06b6d4' : '#0284c7',
-      tertiary: isDark ? '#8b5cf6' : '#6366f1',
-      warning: '#f59e0b',
-      danger: '#ef4444',
-      grid: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-      tooltipBg: isDark ? '#0c1527' : '#ffffff',
-      tooltipBorder: isDark ? 'rgba(255, 255, 255, 0.15)' : '#e2e8f0',
-      tooltipText: isDark ? '#ffffff' : '#0f172a',
+      primary: isDark ? '#72A894' : '#1F5E4B',
+      secondary: isDark ? '#7B98B8' : '#2B4C7E',
+      tertiary: isDark ? '#9B9488' : '#64748B',
+      warning: '#B46916',
+      danger: '#B33232',
+      grid: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(26, 32, 44, 0.07)',
+      tooltipBg: isDark ? '#1B1E23' : '#FFFFFF',
+      tooltipBorder: isDark ? '#2A2E35' : '#E2E4E9',
+      tooltipText: isDark ? '#F3F4F6' : '#1A202C',
     },
   };
 
@@ -92,4 +80,3 @@ export function useAdminTheme() {
   }
   return ctx;
 }
-

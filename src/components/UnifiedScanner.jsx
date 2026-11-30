@@ -58,18 +58,18 @@ function OneTimeConsentModal({ scanLabel, savingConsent, error, onConfirmConsent
       role="dialog"
       aria-modal="true"
       aria-labelledby="one-time-consent-title"
-      className="rounded-2xl border border-cyan-500/30 bg-[#080d18] p-6 shadow-xl space-y-5"
+      className="rounded-lg border border-[#C5DDD5] bg-white p-6 space-y-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="rounded-xl p-2.5 shrink-0 bg-cyan-400/15 text-cyan-400">
-            <Navigation size={22} />
+          <div className="rounded-lg border border-[#C5DDD5] bg-[#ECF4F1] p-2.5 shrink-0 text-[#1F5E4B]">
+            <Navigation size={20} />
           </div>
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300">
+            <span className="inline-flex items-center gap-1.5 rounded border border-[#C5DDD5] bg-[#ECF4F1] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F5E4B]">
               <MapPin size={11} /> One-Time Location Consent Setup
             </span>
-            <h4 id="one-time-consent-title" className="mt-1.5 text-lg font-bold text-white">
+            <h4 id="one-time-consent-title" className="mt-1.5 text-lg font-bold text-[#1A202C]">
               Enable Per-Scan GPS Verification for {scanLabel}
             </h4>
           </div>
@@ -79,30 +79,30 @@ function OneTimeConsentModal({ scanLabel, savingConsent, error, onConfirmConsent
           onClick={onCancel}
           disabled={savingConsent}
           aria-label="Cancel and return to form"
-          className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-slate-600 hover:text-white transition"
+          className="rounded-md border border-[#E2E4E9] p-1.5 text-[#6B7280] hover:bg-[#F3F2EE] hover:text-[#1A202C] transition-colors"
         >
           <X size={16} />
         </button>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-[#0f172a] p-4 space-y-2.5 text-xs text-slate-300">
+      <div className="rounded-lg border border-[#E2E4E9] bg-[#F3F2EE] p-4 space-y-2.5 text-xs text-[#4A5568]">
         <p>
-          <strong className="text-white">Why location is required:</strong> CyberShield captures a fresh GPS snapshot at the moment each scan is submitted to establish verified scan-time security context.
+          <strong className="text-[#1A202C]">Why location is required:</strong> CyberShield captures a fresh GPS snapshot at the moment each scan is submitted to establish verified scan-time security context.
         </p>
-        <ul className="space-y-1.5 text-slate-400 list-disc pl-4">
+        <ul className="space-y-1.5 text-[#4A5568] list-disc pl-4">
           <li>
-            You only grant this application-level consent <strong className="text-slate-200">once</strong>. Future scans will automatically request fresh GPS when you click Analyse without repeating this dialog.
+            You only grant this application-level consent <strong className="text-[#1A202C]">once</strong>. Future scans will automatically request fresh GPS when you click Analyse without repeating this dialog.
           </li>
           <li>
-            Zero background or continuous tracking (<code className="text-cyan-300">maximumAge: 0</code> one-shot capture only). Geo-IP never substitutes for denied GPS.
+            Zero background or continuous tracking (<code className="text-[#1F5E4B] font-mono">maximumAge: 0</code> one-shot capture only). Geo-IP never substitutes for denied GPS.
           </li>
           <li>
-            <strong className="text-slate-200">Accuracy note:</strong> Scan Location records where your device initiated the scan, not the remote scammer&apos;s location.
+            <strong className="text-[#1A202C]">Accuracy note:</strong> Scan Location records where your device initiated the scan, not the remote scammer&apos;s location.
           </li>
         </ul>
-        <p className="text-[11px] text-slate-400 pt-1">
+        <p className="text-[11px] text-[#6B7280] pt-1">
           See our{' '}
-          <Link to="/privacy-policy" className="text-cyan-400 underline hover:text-cyan-300">
+          <Link to="/privacy-policy" className="text-[#1F5E4B] font-medium underline hover:text-[#17493A]">
             Privacy Policy
           </Link>
           .
@@ -110,7 +110,7 @@ function OneTimeConsentModal({ scanLabel, savingConsent, error, onConfirmConsent
       </div>
 
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300 flex items-center gap-2">
+        <div role="alert" className="rounded-lg border border-[#EFC5C5] bg-[#FDF2F2] p-3 text-xs text-[#A62626] flex items-center gap-2">
           <AlertCircle size={15} className="shrink-0" />
           <span>{error}</span>
         </div>
@@ -121,7 +121,7 @@ function OneTimeConsentModal({ scanLabel, savingConsent, error, onConfirmConsent
           type="button"
           onClick={onCancel}
           disabled={savingConsent}
-          className="rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+          className="rounded-lg border border-[#CBD0D8] bg-white px-4 py-2.5 text-sm font-medium text-[#1A202C] transition-colors hover:bg-[#F3F2EE] disabled:opacity-50"
         >
           Cancel
         </button>
@@ -129,7 +129,7 @@ function OneTimeConsentModal({ scanLabel, savingConsent, error, onConfirmConsent
           type="button"
           onClick={onConfirmConsent}
           disabled={savingConsent}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20 disabled:opacity-60"
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#1F5E4B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#17493A] disabled:opacity-60"
         >
           {savingConsent ? (
             <>
@@ -170,10 +170,10 @@ function ScanErrorBanner({ error, busy, onRetry, onDismiss }) {
   return (
     <div
       role="alert"
-      className="mb-5 rounded-2xl border border-rose-500/35 bg-rose-500/10 p-4 space-y-2.5 text-xs text-rose-200"
+      className="mb-5 rounded-lg border border-[#EFC5C5] bg-[#FDF2F2] p-4 space-y-2.5 text-xs text-[#4A5568]"
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2 font-semibold text-rose-300">
+        <div className="flex items-center gap-2 font-semibold text-[#A62626]">
           <AlertCircle size={16} className="shrink-0" />
           <span>{title}</span>
         </div>
@@ -181,17 +181,17 @@ function ScanErrorBanner({ error, busy, onRetry, onDismiss }) {
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss error"
-          className="text-rose-300/80 hover:text-white"
+          className="text-[#A62626]/80 hover:text-[#1A202C]"
         >
           <X size={14} />
         </button>
       </div>
 
-      <p className="leading-relaxed text-rose-100">{error.message}</p>
+      <p className="leading-relaxed text-[#1A202C]">{error.message}</p>
 
       {error.guidance && (
-        <p className="rounded-lg border border-rose-500/20 bg-slate-950/60 px-3 py-2 text-[11px] text-slate-200">
-          <strong className="text-white">How to fix:</strong> {error.guidance}
+        <p className="rounded-md border border-[#EFC5C5] bg-white px-3 py-2 text-[11px] text-[#4A5568]">
+          <strong className="text-[#1A202C]">How to fix:</strong> {error.guidance}
         </p>
       )}
 
@@ -201,13 +201,13 @@ function ScanErrorBanner({ error, busy, onRetry, onDismiss }) {
             type="button"
             disabled={busy}
             onClick={onRetry}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-300 transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#1F5E4B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#17493A] transition-colors disabled:opacity-50"
           >
             <RefreshCw size={13} />
             Retry GPS &amp; Analyse
           </button>
         )}
-        <span className="text-[11px] text-slate-400">
+        <span className="text-[11px] text-[#6B7280]">
           Geo-IP fallback is disabled when GPS fails or is denied.
         </span>
       </div>
@@ -222,39 +222,39 @@ function ScanLocationSummaryCard({ location, savedScanId, localOnly = false }) {
   if (!location) return null;
 
   return (
-    <div className="mt-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 text-xs space-y-2">
+    <div className="mt-4 rounded-lg border border-[#C6E2D1] bg-[#EEF7F1] p-4 text-xs space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-[#1F6E43]">
           <CheckCircle2 size={14} /> Verified Scan Location Recorded (Device GPS)
         </span>
-        <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-mono text-[10px] text-emerald-200">
+        <span className="rounded bg-white border border-[#C6E2D1] px-2 py-0.5 font-mono text-[10px] text-[#1F6E43]">
           Source: GPS · Fresh Capture
         </span>
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-3 text-[11px] text-slate-300">
+      <div className="grid gap-2 sm:grid-cols-3 text-[11px] text-[#4A5568]">
         <div>
-          <span className="text-slate-500 block">Coordinates</span>
-          <span className="font-mono text-white">
+          <span className="text-[#6B7280] block">Coordinates</span>
+          <span className="font-mono text-[#1A202C]">
             {Number(location.latitude).toFixed(5)}, {Number(location.longitude).toFixed(5)}
           </span>
         </div>
         <div>
-          <span className="text-slate-500 block">Accuracy</span>
-          <span className="text-white">
+          <span className="text-[#6B7280] block">Accuracy</span>
+          <span className="text-[#1A202C]">
             {location.accuracy != null ? `±${Math.round(location.accuracy)} meters` : 'Device GPS'}
           </span>
         </div>
         <div>
-          <span className="text-slate-500 block">Captured At</span>
-          <span className="text-white">
+          <span className="text-[#6B7280] block">Captured At</span>
+          <span className="text-[#1A202C]">
             {location.capturedAt ? new Date(location.capturedAt).toLocaleString() : 'Just now'}
           </span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-emerald-500/15 text-[11px]">
-        <span className="text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#C6E2D1] text-[11px]">
+        <span className="text-[#4A5568]">
           {localOnly
             ? 'Client-side visual inspection complete with verified fresh GPS context.'
             : 'Saved to your scan history. Note: this is your device Scan Location, not the scammer’s location.'}
@@ -262,7 +262,7 @@ function ScanLocationSummaryCard({ location, savedScanId, localOnly = false }) {
         {savedScanId && (
           <Link
             to={`/dashboard?tab=incidents&scanId=${savedScanId}`}
-            className="inline-flex items-center gap-1 font-semibold text-cyan-300 hover:text-cyan-200 underline"
+            className="inline-flex items-center gap-1 font-semibold text-[#1F5E4B] hover:text-[#17493A] underline"
           >
             <FileWarning size={12} /> Report Fraud Incident Separately
           </Link>
@@ -278,7 +278,7 @@ function ScanLocationSummaryCard({ location, savedScanId, localOnly = false }) {
 function FieldError({ message }) {
   if (!message) return null;
   return (
-    <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-400">
+    <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs text-[#A62626]">
       <AlertCircle size={13} />
       {message}
     </p>
@@ -287,18 +287,18 @@ function FieldError({ message }) {
 
 function FieldLabel({ htmlFor, children, required }) {
   return (
-    <label htmlFor={htmlFor} className="mb-2 block text-sm font-medium text-slate-200">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-[#1A202C]">
       {children}
-      {required && <span className="ml-0.5 text-cyan-400"> *</span>}
+      {required && <span className="ml-0.5 text-[#1F5E4B]"> *</span>}
     </label>
   );
 }
 
 function inputClass(hasError) {
-  return `w-full rounded-xl border bg-[#080d18] px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 transition ${
+  return `w-full rounded-lg border bg-white px-4 py-2.5 text-sm text-[#1A202C] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 transition-colors ${
     hasError
-      ? 'border-rose-500/80 focus:border-rose-500 focus:ring-rose-500'
-      : 'border-slate-800 focus:border-cyan-400 focus:ring-cyan-400'
+      ? 'border-[#C94A4A] focus:border-[#A62626] focus:ring-[#A62626]/15'
+      : 'border-[#CBD0D8] focus:border-[#1F5E4B] focus:ring-[#1F5E4B]/15'
   }`;
 }
 
@@ -314,7 +314,7 @@ function AnalyseSubmitButton({ busy, phase, idleLabel, disabled = false }) {
     <button
       type="submit"
       disabled={busy || disabled}
-      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+      className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#1F5E4B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#17493A] disabled:opacity-50 disabled:cursor-not-allowed"
     >
       {busy ? <Loader2 size={17} className="animate-spin" /> : <ShieldCheck size={17} />}
       {label}
@@ -399,7 +399,7 @@ function URLScanner({ executeScan, scanProgress, onClearError }) {
               type="button"
               disabled={scanProgress.busy}
               onClick={() => { setUrl(SAMPLE); setError(''); setResultData(null); onClearError(); }}
-              className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md border border-[#C5DDD5] bg-[#ECF4F1] px-2.5 py-1 text-[11px] font-medium text-[#1F5E4B] transition-colors hover:bg-[#DFEBE6] disabled:opacity-50"
             >
               <Sparkles size={11} /> Load Sample
             </button>
@@ -413,7 +413,7 @@ function URLScanner({ executeScan, scanProgress, onClearError }) {
             className={inputClass(!!error)}
           />
           <FieldError message={error} />
-          <p className="mt-1.5 text-[11px] text-slate-400">
+          <p className="mt-1.5 text-[11px] text-[#6B7280]">
             Tip: paste the full URL including http:// or https://
           </p>
         </div>
@@ -424,7 +424,7 @@ function URLScanner({ executeScan, scanProgress, onClearError }) {
             type="button"
             disabled={scanProgress.busy}
             onClick={handleReset}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-lg border border-[#CBD0D8] bg-white px-4 py-2.5 text-sm font-medium text-[#1A202C] transition-colors hover:bg-[#F3F2EE] disabled:opacity-50"
           >
             <RotateCcw size={15} /> Reset
           </button>
@@ -502,12 +502,12 @@ function SMSScanner({ executeScan, scanProgress, onClearError }) {
               SMS / WhatsApp Message
             </FieldLabel>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-400">{message.length} chars</span>
+              <span className="text-[11px] text-[#6B7280]">{message.length} chars</span>
               <button
                 type="button"
                 disabled={scanProgress.busy}
                 onClick={() => { setMessage(SAMPLE); setError(''); setResultData(null); onClearError(); }}
-                className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-md border border-[#C5DDD5] bg-[#ECF4F1] px-2.5 py-1 text-[11px] font-medium text-[#1F5E4B] transition-colors hover:bg-[#DFEBE6] disabled:opacity-50"
               >
                 <Sparkles size={11} /> Load Sample
               </button>
@@ -530,7 +530,7 @@ function SMSScanner({ executeScan, scanProgress, onClearError }) {
             type="button"
             disabled={scanProgress.busy}
             onClick={handleReset}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-lg border border-[#CBD0D8] bg-white px-4 py-2.5 text-sm font-medium text-[#1A202C] transition-colors hover:bg-[#F3F2EE] disabled:opacity-50"
           >
             <RotateCcw size={15} /> Reset
           </button>
@@ -621,15 +621,15 @@ function EmailScanner({ executeScan, scanProgress, onClearError }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
-        <p className="text-xs text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E2E4E9]">
+        <p className="text-xs text-[#6B7280]">
           Evaluates sender, subject, and body locally with explainable heuristics. Only safe metadata is saved.
         </p>
         <button
           type="button"
           disabled={scanProgress.busy}
           onClick={handleSample}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md border border-[#C5DDD5] bg-[#ECF4F1] px-3 py-1.5 text-xs font-medium text-[#1F5E4B] transition-colors hover:bg-[#DFEBE6] disabled:opacity-50"
         >
           <Sparkles size={12} /> Load Sample Phishing Email
         </button>
@@ -665,7 +665,7 @@ function EmailScanner({ executeScan, scanProgress, onClearError }) {
         <div>
           <div className="flex items-center justify-between mb-2">
             <FieldLabel htmlFor="email-body" required>Email Message Body</FieldLabel>
-            <span className="text-[11px] text-slate-400">{body.length} chars</span>
+            <span className="text-[11px] text-[#6B7280]">{body.length} chars</span>
           </div>
           <textarea
             id="email-body"
@@ -676,7 +676,7 @@ function EmailScanner({ executeScan, scanProgress, onClearError }) {
             className={`${inputClass(!!errors.body)} resize-y`}
           />
           <FieldError message={errors.body} />
-          <p className="mt-1.5 text-[11px] text-slate-400">
+          <p className="mt-1.5 text-[11px] text-[#6B7280]">
             Never paste real passwords, PINs, or OTPs into any web form.
           </p>
         </div>
@@ -687,7 +687,7 @@ function EmailScanner({ executeScan, scanProgress, onClearError }) {
             type="button"
             disabled={scanProgress.busy}
             onClick={handleReset}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-lg border border-[#CBD0D8] bg-white px-4 py-2.5 text-sm font-medium text-[#1A202C] transition-colors hover:bg-[#F3F2EE] disabled:opacity-50"
           >
             <RotateCcw size={15} /> Reset Fields
           </button>
@@ -756,10 +756,10 @@ function UPIScanner({ executeScan, scanProgress, onClearError }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-xs text-rose-300">
-        <AlertTriangle size={14} className="mt-0.5 shrink-0 text-rose-400" />
+      <div className="flex items-start gap-2.5 rounded-lg border border-[#EFC5C5] bg-[#FDF2F2] px-4 py-3 text-xs text-[#A62626]">
+        <AlertTriangle size={14} className="mt-0.5 shrink-0 text-[#A62626]" />
         <span>
-          <strong className="text-rose-200">Privacy reminder:</strong> Never enter your actual UPI PIN, banking password, or OTP into any website. This scanner only accepts a UPI ID or a suspicious payment message.
+          <strong className="text-[#1A202C]">Privacy reminder:</strong> Never enter your actual UPI PIN, banking password, or OTP into any website. This scanner only accepts a UPI ID or a suspicious payment message.
         </span>
       </div>
 
@@ -784,7 +784,7 @@ function UPIScanner({ executeScan, scanProgress, onClearError }) {
             type="button"
             disabled={scanProgress.busy}
             onClick={() => { setUpiInput(SAMPLE_UPI); setError(''); setResultData(null); onClearError(); }}
-            className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-md border border-[#C5DDD5] bg-[#ECF4F1] px-2.5 py-1 text-[11px] font-medium text-[#1F5E4B] transition-colors hover:bg-[#DFEBE6] disabled:opacity-50"
           >
             <Sparkles size={11} /> Load Sample UPI ID
           </button>
@@ -792,7 +792,7 @@ function UPIScanner({ executeScan, scanProgress, onClearError }) {
             type="button"
             disabled={scanProgress.busy}
             onClick={() => { setUpiInput(SAMPLE_MSG); setError(''); setResultData(null); onClearError(); }}
-            className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-md border border-[#C5DDD5] bg-[#ECF4F1] px-2.5 py-1 text-[11px] font-medium text-[#1F5E4B] transition-colors hover:bg-[#DFEBE6] disabled:opacity-50"
           >
             <Sparkles size={11} /> Load Sample Payment Scam
           </button>
@@ -804,7 +804,7 @@ function UPIScanner({ executeScan, scanProgress, onClearError }) {
             type="button"
             disabled={scanProgress.busy}
             onClick={handleReset}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-lg border border-[#CBD0D8] bg-white px-4 py-2.5 text-sm font-medium text-[#1A202C] transition-colors hover:bg-[#F3F2EE] disabled:opacity-50"
           >
             <RotateCcw size={15} /> Reset
           </button>
@@ -935,28 +935,28 @@ function ScreenshotScanner({ executeScan, scanProgress, onClearError }) {
       <div className="space-y-5">
         <div
           role="status"
-          className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-5 space-y-4"
+          className="rounded-lg border border-[#C5DDD5] bg-[#ECF4F1] p-5 space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="rounded-xl bg-cyan-400/15 p-2 text-cyan-300">
+              <div className="rounded-md border border-[#C5DDD5] bg-white p-2 text-[#1F5E4B]">
                 <ImageIcon size={20} />
               </div>
               <div>
-                <h4 className="text-base font-semibold text-white">Screenshot Inspection Summary</h4>
-                <p className="text-xs text-slate-400">
+                <h4 className="text-base font-semibold text-[#1A202C]">Screenshot Inspection Summary</h4>
+                <p className="text-xs text-[#4A5568]">
                   {submitted.name}
                   {submitted.size ? ` · ${submitted.size} KB` : ''}
                   {submitted.dimensions ? ` · ${submitted.dimensions.width}×${submitted.dimensions.height}px` : ''}
                 </p>
               </div>
             </div>
-            <span className="text-xs font-mono text-slate-400">{submitted.timestamp}</span>
+            <span className="text-xs font-mono text-[#6B7280]">{submitted.timestamp}</span>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-[#080d18] p-4 text-xs text-slate-300 space-y-2">
-            <p className="font-semibold text-cyan-300">Manual Visual Red-Flag Checklist:</p>
-            <ul className="list-disc pl-4 space-y-1 text-slate-400">
+          <div className="rounded-lg border border-[#E2E4E9] bg-white p-4 text-xs text-[#4A5568] space-y-2">
+            <p className="font-semibold text-[#1F5E4B]">Manual Visual Red-Flag Checklist:</p>
+            <ul className="list-disc pl-4 space-y-1 text-[#4A5568]">
               <li>Verify mismatched fonts, cropped status bars, or blurry transaction reference IDs on payment receipts.</li>
               <li>Confirm whether a purported &ldquo;credited&rdquo; transfer actually appears inside your official banking app balance.</li>
               <li>Never scan unverified QR overlays or enter a UPI PIN to &ldquo;receive&rdquo; funds.</li>
@@ -978,7 +978,7 @@ function ScreenshotScanner({ executeScan, scanProgress, onClearError }) {
           <button
             type="button"
             onClick={handleReset}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#CBD0D8] bg-white px-4 py-2.5 text-sm font-medium text-[#1A202C] transition-colors hover:bg-[#F3F2EE]"
           >
             <RotateCcw size={15} /> Inspect Another Screenshot
           </button>
@@ -989,8 +989,8 @@ function ScreenshotScanner({ executeScan, scanProgress, onClearError }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-2.5 rounded-xl border border-cyan-500/20 bg-cyan-500/5 px-4 py-3 text-xs text-slate-300">
-        <Info size={14} className="mt-0.5 shrink-0 text-cyan-400" />
+      <div className="flex items-start gap-2.5 rounded-lg border border-[#E2E4E9] bg-[#F3F2EE] px-4 py-3 text-xs text-[#4A5568]">
+        <Info size={14} className="mt-0.5 shrink-0 text-[#1F5E4B]" />
         <span>
           Upload a payment screenshot or chat capture for client-side visual review, and optionally paste visible text or UPI ID below to evaluate &amp; save to your scan history.
         </span>
@@ -1006,20 +1006,20 @@ function ScreenshotScanner({ executeScan, scanProgress, onClearError }) {
           onDrop={handleDrop}
           onClick={() => inputRef.current?.click()}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click(); }}
-          className={`flex min-h-[140px] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed transition select-none ${
+          className={`flex min-h-[140px] cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed transition-colors select-none ${
             dragging
-              ? 'border-cyan-400 bg-cyan-400/10'
-              : 'border-slate-700 bg-slate-900/30 hover:border-cyan-400/50 hover:bg-cyan-400/5'
+              ? 'border-[#1F5E4B] bg-[#ECF4F1]'
+              : 'border-[#CBD0D8] bg-[#FAF9F6] hover:border-[#1F5E4B] hover:bg-[#F3F2EE]'
           }`}
         >
-          <div className={`rounded-xl p-3 transition ${dragging ? 'bg-cyan-400/20 text-cyan-300' : 'bg-slate-800 text-slate-400'}`}>
-            <Upload size={24} />
+          <div className={`rounded-lg p-3 transition-colors ${dragging ? 'bg-[#DFEBE6] text-[#1F5E4B]' : 'bg-white border border-[#E2E4E9] text-[#4A5568]'}`}>
+            <Upload size={22} />
           </div>
           <div className="text-center px-4">
-            <p className="text-sm font-medium text-slate-300">
+            <p className="text-sm font-medium text-[#1A202C]">
               {dragging ? 'Drop image here' : 'Click to upload or drag & drop'}
             </p>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-[#6B7280]">
               JPEG, PNG, WebP, GIF · Max {MAX_SIZE_MB} MB (remains locally in browser)
             </p>
           </div>
@@ -1038,21 +1038,21 @@ function ScreenshotScanner({ executeScan, scanProgress, onClearError }) {
         <FieldError message={error} />
 
         {preview && (
-          <div className="relative rounded-2xl border border-slate-800 bg-slate-900/40 p-2 overflow-hidden">
+          <div className="relative rounded-lg border border-[#E2E4E9] bg-[#F3F2EE] p-3 overflow-hidden">
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); handleReset(); }}
               aria-label="Remove image"
-              className="absolute right-3 top-3 z-10 rounded-full bg-slate-900/80 p-1.5 text-slate-400 hover:text-white transition"
+              className="absolute right-3 top-3 z-10 rounded-md border border-[#CBD0D8] bg-white p-1.5 text-[#4A5568] hover:text-[#1A202C] transition-colors"
             >
               <X size={14} />
             </button>
             <img
               src={preview}
               alt="Uploaded screenshot preview"
-              className="mx-auto max-h-60 rounded-xl object-contain"
+              className="mx-auto max-h-60 rounded-md object-contain"
             />
-            <p className="mt-2 text-center text-xs text-slate-400">
+            <p className="mt-2 text-center text-xs text-[#6B7280]">
               {file?.name} · {(file?.size / 1024).toFixed(1)} KB
               {imageDimensions ? ` · ${imageDimensions.width}×${imageDimensions.height}px` : ''}
             </p>
@@ -1068,7 +1068,7 @@ function ScreenshotScanner({ executeScan, scanProgress, onClearError }) {
               type="button"
               disabled={scanProgress.busy}
               onClick={handleLoadSampleText}
-              className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md border border-[#C5DDD5] bg-[#ECF4F1] px-2.5 py-1 text-[11px] font-medium text-[#1F5E4B] transition-colors hover:bg-[#DFEBE6] disabled:opacity-50"
             >
               <Sparkles size={11} /> Load Sample
             </button>
@@ -1095,7 +1095,7 @@ function ScreenshotScanner({ executeScan, scanProgress, onClearError }) {
               type="button"
               disabled={scanProgress.busy}
               onClick={handleReset}
-              className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+              className="flex items-center justify-center gap-2 rounded-lg border border-[#CBD0D8] bg-white px-4 py-2.5 text-sm font-medium text-[#1A202C] transition-colors hover:bg-[#F3F2EE] disabled:opacity-50"
             >
               <RotateCcw size={15} /> Clear
             </button>
@@ -1110,11 +1110,11 @@ function ScreenshotScanner({ executeScan, scanProgress, onClearError }) {
 // TAB configuration
 // ---------------------------------------------------------------------------
 const TABS = [
-  { id: 'url', label: 'URL', fullLabel: 'URL Scanner', icon: LinkIcon, color: 'text-cyan-400', bg: 'bg-cyan-400/10', component: URLScanner },
-  { id: 'sms', label: 'SMS', fullLabel: 'SMS / WhatsApp', icon: MessageSquareText, color: 'text-violet-400', bg: 'bg-violet-400/10', component: SMSScanner },
-  { id: 'email', label: 'Email', fullLabel: 'Email Scanner', icon: Mail, color: 'text-amber-400', bg: 'bg-amber-400/10', component: EmailScanner },
-  { id: 'upi', label: 'UPI', fullLabel: 'UPI / Payment', icon: CreditCard, color: 'text-rose-400', bg: 'bg-rose-400/10', component: UPIScanner },
-  { id: 'screenshot', label: 'Screenshot', fullLabel: 'Screenshot Inspection', icon: ImageIcon, color: 'text-emerald-400', bg: 'bg-emerald-400/10', component: ScreenshotScanner },
+  { id: 'url', label: 'URL', fullLabel: 'URL Scanner', icon: LinkIcon, color: 'text-[#1F5E4B]', bg: 'bg-[#ECF4F1]', component: URLScanner },
+  { id: 'sms', label: 'SMS', fullLabel: 'SMS / WhatsApp', icon: MessageSquareText, color: 'text-[#2B4C7E]', bg: 'bg-[#EEF3F9]', component: SMSScanner },
+  { id: 'email', label: 'Email', fullLabel: 'Email Scanner', icon: Mail, color: 'text-[#9A5B13]', bg: 'bg-[#FDF6EC]', component: EmailScanner },
+  { id: 'upi', label: 'UPI', fullLabel: 'UPI / Payment', icon: CreditCard, color: 'text-[#A62626]', bg: 'bg-[#FDF2F2]', component: UPIScanner },
+  { id: 'screenshot', label: 'Screenshot', fullLabel: 'Screenshot Inspection', icon: ImageIcon, color: 'text-[#1F6E43]', bg: 'bg-[#EEF7F1]', component: ScreenshotScanner },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1123,18 +1123,18 @@ const TABS = [
 function ScannerAuthGate() {
   return (
     <div className="p-6 sm:p-10 text-center space-y-6">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-400/10 text-cyan-400">
-        <LockKeyhole size={30} />
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg border border-[#C5DDD5] bg-[#ECF4F1] text-[#1F5E4B]">
+        <LockKeyhole size={26} />
       </div>
 
       <div className="mx-auto max-w-xl space-y-2.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-0.5 text-xs font-semibold text-cyan-300">
+        <span className="inline-flex items-center gap-1.5 rounded border border-[#C5DDD5] bg-[#ECF4F1] px-3 py-0.5 text-xs font-semibold text-[#1F5E4B]">
           Registered Account Required Before Scanning
         </span>
-        <h3 className="text-2xl font-bold text-white">
+        <h3 className="text-2xl font-bold text-[#1A202C]">
           Sign In or Register to Run Fraud Scans
         </h3>
-        <p className="text-sm leading-relaxed text-slate-300">
+        <p className="text-sm leading-relaxed text-[#4A5568]">
           To prevent platform abuse, protect personal scan history, and maintain verified per-scan GPS audit records, CyberShield scanners are accessible only to authenticated accounts.
         </p>
       </div>
@@ -1145,9 +1145,9 @@ function ScannerAuthGate() {
           return (
             <div
               key={t.id}
-              className="flex flex-col items-center gap-1.5 rounded-xl border border-slate-800 bg-[#080d18] p-3 text-slate-300"
+              className="flex flex-col items-center gap-1.5 rounded-lg border border-[#E2E4E9] bg-[#FAF9F6] p-3 text-[#1A202C]"
             >
-              <div className={`rounded-lg p-2 ${t.bg} ${t.color}`}>
+              <div className={`rounded-md border border-[#E2E4E9] p-2 ${t.bg} ${t.color}`}>
                 <Icon size={16} />
               </div>
               <span className="font-medium truncate max-w-full">{t.label}</span>
@@ -1159,25 +1159,25 @@ function ScannerAuthGate() {
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
         <Link
           to="/login?redirect=/scanner"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-400/20 transition hover:bg-cyan-300"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-[#1F5E4B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#17493A]"
         >
-          <LogIn size={17} /> Sign In to Scan
+          <LogIn size={16} /> Sign In to Scan
         </Link>
         <Link
           to="/register"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/70 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-cyan-400/50 hover:text-white"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg border border-[#CBD0D8] bg-white px-5 py-2.5 text-sm font-semibold text-[#1A202C] transition-colors hover:bg-[#F3F2EE]"
         >
-          <UserPlus size={17} /> Create Free Account
+          <UserPlus size={16} /> Create Free Account
         </Link>
       </div>
 
-      <p className="text-[11px] text-slate-400">
+      <p className="text-[11px] text-[#6B7280]">
         Grant consent once at registration or first scan; fresh GPS is acquired automatically on scan submission. Review our{' '}
-        <Link to="/privacy-policy" className="text-cyan-400 hover:underline">
+        <Link to="/privacy-policy" className="text-[#1F5E4B] font-medium hover:underline">
           Privacy Policy
         </Link>{' '}
         and{' '}
-        <Link to="/terms" className="text-cyan-400 hover:underline">
+        <Link to="/terms" className="text-[#1F5E4B] font-medium hover:underline">
           Terms &amp; Conditions
         </Link>
         .
@@ -1320,26 +1320,26 @@ export default function UnifiedScanner({ initialTab = 'url' }) {
   const ActiveComponent = activeTabData?.component;
 
   return (
-    <section id="scanner" className="border-t border-white/10 bg-[#090f1d] py-20">
+    <section id="scanner" className="border-t border-[#E2E4E9] bg-[#FAF9F6] py-16">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="mx-auto max-w-3xl text-center mb-12">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3.5 py-1 text-xs font-medium text-cyan-400 mb-3">
+        <div className="mx-auto max-w-3xl text-center mb-10">
+          <div className="inline-flex items-center gap-1.5 rounded-md border border-[#C5DDD5] bg-[#ECF4F1] px-3 py-1 text-xs font-medium text-[#1F5E4B] mb-3">
             <Sparkles size={13} />
             Multi-Vector Threat Scanner
           </div>
-          <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+          <h2 className="text-3xl font-bold tracking-tight text-[#1A202C] sm:text-4xl">
             Unified Five-Vector Fraud Scanner
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-300">
+          <p className="mt-3 text-base leading-relaxed text-[#4A5568]">
             Evaluate suspicious URLs, SMS or WhatsApp messages, emails, UPI payment requests, and fraud screenshots using AI-assisted explainable security heuristics.
           </p>
         </div>
 
-        <div className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-[#0f172a] shadow-2xl shadow-black/30 overflow-hidden">
+        <div className="mx-auto max-w-3xl rounded-xl border border-[#E2E4E9] bg-white overflow-hidden">
           {authLoading ? (
             <div className="p-12 flex flex-col items-center justify-center gap-3">
-              <Loader2 size={26} className="animate-spin text-cyan-400" />
-              <p className="text-xs text-slate-400">Verifying account session…</p>
+              <Loader2 size={24} className="animate-spin text-[#1F5E4B]" />
+              <p className="text-xs text-[#6B7280]">Verifying account session…</p>
             </div>
           ) : !user ? (
             <ScannerAuthGate />
@@ -1349,7 +1349,7 @@ export default function UnifiedScanner({ initialTab = 'url' }) {
               <div
                 role="tablist"
                 aria-label="Scanner type selection"
-                className="flex overflow-x-auto border-b border-slate-800 px-4 pt-4 gap-1 scrollbar-none"
+                className="flex overflow-x-auto border-b border-[#E2E4E9] bg-[#F3F2EE] px-4 pt-3 gap-1 scrollbar-none"
               >
                 {TABS.map((tab) => {
                   const Icon = tab.icon;
@@ -1363,10 +1363,10 @@ export default function UnifiedScanner({ initialTab = 'url' }) {
                       id={`tab-${tab.id}`}
                       type="button"
                       onClick={() => handleTabChange(tab.id)}
-                      className={`flex shrink-0 items-center gap-2 rounded-t-xl border border-b-0 px-4 py-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                      className={`flex shrink-0 items-center gap-2 rounded-t-lg border border-b-0 px-4 py-2.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5E4B] ${
                         isActive
-                          ? `border-slate-700 bg-[#0f172a] ${tab.color} border-b-[#0f172a]`
-                          : 'border-transparent text-slate-400 hover:text-slate-200'
+                          ? `border-[#E2E4E9] bg-white ${tab.color}`
+                          : 'border-transparent text-[#4A5568] hover:text-[#1A202C]'
                       }`}
                     >
                       <Icon size={14} className="shrink-0" />
@@ -1385,18 +1385,18 @@ export default function UnifiedScanner({ initialTab = 'url' }) {
                 className="p-6 sm:p-8"
               >
                 {/* Status Banner: Clean & non-blocking */}
-                <div className="mb-6 rounded-2xl border border-cyan-500/20 bg-[#080d18] p-4 text-xs flex items-start justify-between gap-3">
+                <div className="mb-6 rounded-lg border border-[#E2E4E9] bg-[#FAF9F6] p-4 text-xs flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-xl bg-cyan-400/10 text-cyan-400 shrink-0">
-                      <Navigation size={16} />
+                    <div className="p-2 rounded-md border border-[#C5DDD5] bg-[#ECF4F1] text-[#1F5E4B] shrink-0">
+                      <Navigation size={15} />
                     </div>
                     <div>
-                      <p className="font-semibold text-slate-200">
+                      <p className="font-semibold text-[#1A202C]">
                         {appConsentActive
                           ? 'Direct Scan Ready — Automatic Fresh GPS Enabled'
                           : 'One-Time Location Consent Needed Before First Scan'}
                       </p>
-                      <p className="mt-0.5 text-slate-400 text-[11px] leading-relaxed">
+                      <p className="mt-0.5 text-[#6B7280] text-[11px] leading-relaxed">
                         {appConsentActive
                           ? 'One-time consent recorded. Clicking Analyse automatically acquires fresh browser GPS (maximumAge: 0) with no extra confirmation popups.'
                           : 'You will be asked to confirm location consent once when starting your first scan.'}
@@ -1404,10 +1404,10 @@ export default function UnifiedScanner({ initialTab = 'url' }) {
                     </div>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold border ${
+                    className={`shrink-0 rounded px-2.5 py-0.5 text-[10px] font-semibold border ${
                       appConsentActive
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                        : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                        ? 'bg-[#EEF7F1] text-[#1F6E43] border-[#C6E2D1]'
+                        : 'bg-[#FDF6EC] text-[#9A5B13] border-[#EED7B4]'
                     }`}
                   >
                     {appConsentActive ? 'Consent Saved' : 'Setup Needed'}
@@ -1418,14 +1418,14 @@ export default function UnifiedScanner({ initialTab = 'url' }) {
                 <div className="mb-6 flex items-center gap-3">
                   {activeTabData && (
                     <>
-                      <div className={`rounded-xl p-2.5 ${activeTabData.bg} ${activeTabData.color}`}>
-                        <activeTabData.icon size={20} />
+                      <div className={`rounded-md border border-[#E2E4E9] p-2.5 ${activeTabData.bg} ${activeTabData.color}`}>
+                        <activeTabData.icon size={18} />
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-white">
+                        <h3 className="text-lg font-bold text-[#1A202C]">
                           {activeTabData.fullLabel}
                         </h3>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-[#6B7280]">
                           Explainable heuristic risk scoring · Authenticated session ({user.name})
                         </p>
                       </div>
