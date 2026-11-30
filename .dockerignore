@@ -1,0 +1,43 @@
+# Git & OS
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+
+# Node dependencies (installed fresh inside container stages)
+node_modules
+server/node_modules
+
+# Local build outputs & logs
+dist
+dist-ssr
+*.log
+npm-debug.log*
+
+# Environment & Secrets (NEVER bake credentials or certs into images)
+.env
+.env.local
+.env.production
+.env.staging
+.env.*.local
+*.env.test.local
+server/.env
+server/.env.local
+server/.env.production
+server/.env.staging
+server/.env.test
+certs/
+*.pem
+*.key
+
+# Database Backups & Local Artifacts
+server/backups
+scripts
+*.sql
+!server/src/db/schema.sql
+!server/src/db/migrations/*.sql
+
+# Tests & Docs (excluded from production runtime image)
+src/tests
+server/src/tests
+*.md

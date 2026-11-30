@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+:root {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  color: #f1f5f9;
+  background-color: #080d18;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #080d18;
+  color: #f1f5f9;
+  overflow-x: hidden;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080d18;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Hide scrollbar but keep scroll functionality */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Respect reduced-motion system preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Leaflet Map & OpenStreetMap Tiles Theming (Phase 5.5)
+   ========================================================================== */
+
+/* Dark mode styling for standard OpenStreetMap tiles */
+.osm-tile-dark {
+  filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(90%);
+}
+
+.osm-tile-light {
+  filter: none;
+}
+
+/* Background for map container */
+.dark-map-container {
+  background-color: #0b1120 !important;
+}
+
+.light-map-container {
+  background-color: #f8fafc !important;
+}
+
+/* Leaflet Dark Mode Controls & Attribution */
+.dark-map-container .leaflet-control-zoom a {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+.dark-map-container .leaflet-control-zoom a:hover {
+  background-color: #334155 !important;
+  color: #38bdf8 !important;
+}
+
+.dark-map-container .leaflet-control-attribution {
+  background-color: rgba(15, 23, 42, 0.85) !important;
+  color: #94a3b8 !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  border-radius: 4px !important;
+}
+
+.dark-map-container .leaflet-control-attribution a {
+  color: #38bdf8 !important;
+  text-decoration: none;
+}
+
+.dark-map-container .leaflet-control-attribution a:hover {
+  text-decoration: underline;
+}
+
+/* Leaflet Light Mode Controls & Attribution */
+.light-map-container .leaflet-control-attribution {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  border-radius: 4px !important;
+}
+
+.light-map-container .leaflet-control-attribution a {
+  color: #0284c7 !important;
+  text-decoration: none;
+}
+
+.light-map-container .leaflet-control-attribution a:hover {
+  text-decoration: underline;
+}
+
+/* Custom Leaflet Popups */
+.dark-leaflet-popup .leaflet-popup-content-wrapper {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #334155 !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.6) !important;
+  border-radius: 12px !important;
+}
+
+.dark-leaflet-popup .leaflet-popup-tip {
+  background-color: #0f172a !important;
+}
+
+.dark-leaflet-popup .leaflet-popup-close-button {
+  color: #94a3b8 !important;
+}
+
+.dark-leaflet-popup .leaflet-popup-close-button:hover {
+  color: #f1f5f9 !important;
+}
+
+.light-leaflet-popup .leaflet-popup-content-wrapper {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 12px !important;
+}
+
+.light-leaflet-popup .leaflet-popup-tip {
+  background-color: #ffffff !important;
+}

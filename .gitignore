@@ -1,0 +1,55 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies
+node_modules
+server/node_modules
+
+# Build output
+dist
+dist-ssr
+
+# Environment — NEVER commit real credentials
+.env
+.env.local
+.env.production
+.env.staging
+.env.*.local
+*.env.test.local
+server/.env
+server/.env.local
+server/.env.production
+server/.env.staging
+certs/
+*.pem
+*.key
+!.env.example
+!.env.production.example
+!server/.env.example
+!server/.env.test
+
+# Local Vite config overrides
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Database Backups & Dumps
+server/backups/
+*.sql
+!server/src/db/schema.sql
+!server/src/db/migrations/*.sql
