@@ -16,16 +16,17 @@ const { test, describe, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 
-const { assertDatabaseIsolated, ensureTestDatabaseReady } = require('./testDbHelper');
+const { assertDatabaseIsolated, ensureTestDatabaseReady, closeTestDatabase } = require('./testDbHelper');
 
 process.env.NODE_ENV = 'test';
 process.env.PORT = '0';
-process.env.DB_NAME = 'cybershield_test';
 
 assertDatabaseIsolated();
 
 const app = require('../index');
-const { query: dbQuery, closePool } = require('../db/connection');
+const User = require('../models/User');
+const ScanLocation = require('../models/ScanLocation');
+const FraudIncident = require('../models/FraudIncident');
 const { resetLimiters } = require('../middleware/rateLimiter');
 
 let server;
@@ -102,7 +103,7 @@ describe('Fraud Incident Reporting & Reported Fraud Location Isolation', () => {
       password: pw,
     });
     adminId = regAdmin.body.data.id;
-    await dbQuery("UPDATE users SET role = 'admin' WHERE id = ?", [adminId]);
+    await User.findByIdAndUpdate(adminId, { role: 'admin' });
     const loginAdmin = await request('POST', '/api/auth/login', { email: adminEmail, password: pw });
     adminCookie = extractCookieHeader(loginAdmin.headers);
 
@@ -158,15 +159,15 @@ describe('Fraud Incident Reporting & Reported Fraud Location Isolation', () => {
       await new Promise((resolve) => server.close(resolve));
     }
     try {
-      await dbQuery('DELETE FROM users WHERE id IN (?, ?, ?)', [
-        adminId || 0,
-        userAId || 0,
-        userBId || 0,
-      ]);
+      const ids = [adminId, userAId, userBId].filter(Boolean);
+      if (ids.length > 0) {
+        await FraudIncident.deleteMany({ userId: { $in: ids } });
+        await User.deleteMany({ _id: { $in: ids } });
+      }
     } catch {
       // ignore cleanup error
     }
-    await closePool();
+    await closeTestDatabase();
   });
 
   beforeEach(() => {
@@ -214,7 +215,7 @@ describe('Fraud Incident Reporting & Reported Fraud Location Isolation', () => {
     incidentAId = res.body.data.id;
 
     // Confirm scan_locations still retains Bengaluru (Scan Location), NOT overwritten by Jaipur (Reported Fraud Location)
-    const [scanLocRows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [scanAId]);
+    const scanLocRows = await ScanLocation.find({ scanId: scanAId }).lean();
     assert.equal(scanLocRows.length, 1);
     assert.equal(scanLocRows[0].city, 'Bengaluru');
   });
@@ -264,3 +265,4 @@ describe('Fraud Incident Reporting & Reported Fraud Location Isolation', () => {
     assert.equal(match.linkedScanLocation.city, 'Bengaluru');
   });
 });
+

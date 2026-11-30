@@ -45,16 +45,16 @@ const http = require('node:http');
 const path = require('node:path');
 const jwt = require('jsonwebtoken');
 
-const { assertDatabaseIsolated, ensureTestDatabaseReady } = require('./testDbHelper');
+const { assertDatabaseIsolated, ensureTestDatabaseReady, closeTestDatabase } = require('./testDbHelper');
 
 process.env.NODE_ENV = 'test';
 process.env.PORT = '0';
-process.env.DB_NAME = 'cybershield_test';
 
 assertDatabaseIsolated();
 
 const app = require('../index');
-const { query: dbQuery, getPool, closePool } = require('../db/connection');
+const User = require('../models/User');
+const Scan = require('../models/Scan');
 const { resetLimiters } = require('../middleware/rateLimiter');
 
 // ── HTTP Helper ─────────────────────────────────────────────────────────────
@@ -162,7 +162,7 @@ before(async () => {
   if (regAdminRes.status === 201) {
     adminUserId = regAdminRes.body.data.id;
     // Elevate test user to admin in the database
-    await dbQuery("UPDATE users SET role = 'admin' WHERE id = ?", [adminUserId]);
+    await User.findByIdAndUpdate(adminUserId, { role: 'admin' });
 
     const loginAdminRes = await request('POST', '/api/auth/login', {
       email: adminEmail,
@@ -176,11 +176,7 @@ after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
-  try {
-    await closePool();
-  } catch {
-    // Ignore pool teardown errors
-  }
+  await closeTestDatabase();
 });
 
 beforeEach(async () => {
@@ -523,7 +519,7 @@ describe('Task 3 — Functional Tests: GET /api/admin/scans', () => {
   });
 
   test('returns empty array and zero total when scan filter has no matches', async () => {
-    const res = await request('GET', '/api/admin/scans?userId=99999999', null, adminCookie);
+    const res = await request('GET', '/api/admin/scans?userId=000000000000000000000000', null, adminCookie);
     assert.equal(res.status, 200);
     assert.equal(res.body.data.length, 0);
     assert.equal(res.body.pagination.total, 0);
@@ -656,14 +652,13 @@ describe('Task 4 — Security Tests', () => {
   });
 
   test('database outage returns safe HTTP 503 without leaking stack traces or internal credentials', async () => {
-    const pool = getPool();
-    const originalExecute = pool.execute;
+    const originalCountDocuments = Scan.countDocuments;
 
     // Simulate database outage
-    pool.execute = async () => {
-      const err = new Error('connect ECONNREFUSED 127.0.0.1:3306');
+    Scan.countDocuments = () => {
+      const err = new Error('connect ECONNREFUSED 127.0.0.1:27017');
       err.code = 'ECONNREFUSED';
-      throw err;
+      return Promise.reject(err);
     };
 
     try {
@@ -674,8 +669,8 @@ describe('Task 4 — Security Tests', () => {
       assert.strictEqual(res.body.stack, undefined);
       assert.strictEqual(res.body.sql, undefined);
     } finally {
-      // Restore original execute
-      pool.execute = originalExecute;
+      // Restore original countDocuments
+      Scan.countDocuments = originalCountDocuments;
     }
   });
 

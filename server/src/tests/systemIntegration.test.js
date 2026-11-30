@@ -20,16 +20,18 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const jwt = require('jsonwebtoken');
 
-const { assertDatabaseIsolated, ensureTestDatabaseReady } = require('./testDbHelper');
+const { assertDatabaseIsolated, ensureTestDatabaseReady, closeTestDatabase } = require('./testDbHelper');
 
 process.env.NODE_ENV = 'test';
 process.env.PORT = '0';
-process.env.DB_NAME = 'cybershield_test';
 
 assertDatabaseIsolated();
 
 const app = require('../index');
-const { query: dbQuery, closePool } = require('../db/connection');
+const { mongoose } = require('../db/connection');
+const User = require('../models/User');
+const Scan = require('../models/Scan');
+const ScanLocation = require('../models/ScanLocation');
 const { resetLimiters } = require('../middleware/rateLimiter');
 const { analyseUrl, analyseSms, analyseEmail, analyseUpi } = require('../engine/analysisEngine');
 
@@ -94,7 +96,7 @@ after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
-  await closePool();
+  await closeTestDatabase();
 });
 
 beforeEach(() => {
@@ -223,13 +225,13 @@ describe('2. Multi-Scanner Heuristic Analysis & Persistence Workflow', () => {
     const res = await request('POST', '/api/scans', scanPayload, userCookie);
     assert.equal(res.status, 201);
     assert.equal(res.body.success, true);
-    assert.ok(res.body.data.id > 0);
+    assert.ok(typeof res.body.data.id === 'string' && res.body.data.id.length > 0);
     assert.equal(res.body.data.scanType, 'url');
 
     // Verify sanitised input summary in database (never stores raw parameters)
-    const [rows] = await dbQuery('SELECT input_summary FROM scans WHERE id = ?', [res.body.data.id]);
-    assert.ok(rows[0].input_summary.startsWith('url:'));
-    assert.ok(!rows[0].input_summary.includes('token=abc'));
+    const scanDoc = await Scan.findById(res.body.data.id).select('inputSummary').lean();
+    assert.ok(scanDoc.inputSummary.startsWith('url:'));
+    assert.ok(!scanDoc.inputSummary.includes('token=abc'));
 
     // Verify user scan history contains this scan
     const historyRes = await request('GET', '/api/scans?scanType=url', null, userCookie);
@@ -258,8 +260,8 @@ describe('2. Multi-Scanner Heuristic Analysis & Persistence Workflow', () => {
     assert.equal(res.status, 201);
     assert.equal(res.body.data.scanType, 'sms');
 
-    const [rows] = await dbQuery('SELECT input_summary FROM scans WHERE id = ?', [res.body.data.id]);
-    assert.equal(rows[0].input_summary, 'sms-message'); // Raw SMS text is masked
+    const scanDoc = await Scan.findById(res.body.data.id).select('inputSummary').lean();
+    assert.equal(scanDoc.inputSummary, 'sms-message'); // Raw SMS text is masked
 
     // Verify user scan history contains this scan
     const historyRes = await request('GET', '/api/scans?scanType=sms', null, userCookie);
@@ -285,8 +287,8 @@ describe('2. Multi-Scanner Heuristic Analysis & Persistence Workflow', () => {
     assert.equal(res.status, 201);
     assert.equal(res.body.data.scanType, 'email');
 
-    const [rows] = await dbQuery('SELECT input_summary FROM scans WHERE id = ?', [res.body.data.id]);
-    assert.ok(rows[0].input_summary.startsWith('email-domain:'));
+    const scanDoc = await Scan.findById(res.body.data.id).select('inputSummary').lean();
+    assert.ok(scanDoc.inputSummary.startsWith('email-domain:'));
 
     // Verify user scan history contains this scan
     const historyRes = await request('GET', '/api/scans?scanType=email', null, userCookie);
@@ -312,8 +314,8 @@ describe('2. Multi-Scanner Heuristic Analysis & Persistence Workflow', () => {
     assert.equal(res.status, 201);
     assert.equal(res.body.data.scanType, 'upi');
 
-    const [rows] = await dbQuery('SELECT input_summary FROM scans WHERE id = ?', [res.body.data.id]);
-    assert.ok(rows[0].input_summary.startsWith('upi-handle:'));
+    const scanDoc = await Scan.findById(res.body.data.id).select('inputSummary').lean();
+    assert.ok(scanDoc.inputSummary.startsWith('upi-handle:'));
 
     // Verify user scan history contains this scan
     const historyRes = await request('GET', '/api/scans?scanType=upi', null, userCookie);
@@ -339,12 +341,12 @@ describe('2. Multi-Scanner Heuristic Analysis & Persistence Workflow', () => {
     const apiRes = await request('POST', '/api/scans', scanData, userCookie);
     assert.equal(apiRes.status, 201);
     assert.equal(apiRes.body.success, true);
-    assert.ok(apiRes.body.data.id > 0);
+    assert.ok(typeof apiRes.body.data.id === 'string' && apiRes.body.data.id.length > 0);
 
-    const [dbScan] = await dbQuery('SELECT * FROM scans WHERE id = ?', [apiRes.body.data.id]);
-    assert.equal(dbScan.length, 1);
-    assert.equal(dbScan[0].scan_type, 'url');
-    assert.equal(dbScan[0].risk_score, engineResult.score);
+    const dbScan = await Scan.findById(apiRes.body.data.id).lean();
+    assert.ok(dbScan);
+    assert.equal(dbScan.scanType, 'url');
+    assert.equal(dbScan.riskScore, engineResult.score);
 
     const historyRes = await request('GET', '/api/scans?limit=5', null, userCookie);
     assert.equal(historyRes.status, 200);
@@ -409,12 +411,12 @@ describe('3. Consent-Governed Geolocation Telemetry & Fallback Matrix', () => {
     assert.equal(res.status, 201);
 
     const scanId = res.body.data.id;
-    const [rows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [scanId]);
+    const rows = await ScanLocation.find({ scanId }).lean();
     assert.equal(rows.length, 1);
-    assert.equal(rows[0].location_source, 'GPS');
+    assert.equal(rows[0].locationSource, 'GPS');
     assert.equal(Number(rows[0].latitude).toFixed(4), '28.6139');
     assert.equal(Number(rows[0].longitude).toFixed(4), '77.2090');
-    assert.equal(Number(rows[0].accuracy_meters), 15.5);
+    assert.equal(Number(rows[0].accuracyMeters), 15.5);
   });
 
   test('Consent Permitted + GPS Failed: triggers Geo-IP fallback when allowGeoIpFallback is true and consentGiven is true', async () => {
@@ -433,9 +435,9 @@ describe('3. Consent-Governed Geolocation Telemetry & Fallback Matrix', () => {
     assert.equal(res.status, 201);
 
     const scanId = res.body.data.id;
-    const [rows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [scanId]);
+    const rows = await ScanLocation.find({ scanId }).lean();
     assert.equal(rows.length, 1);
-    assert.equal(rows[0].location_source, 'GEO_IP');
+    assert.equal(rows[0].locationSource, 'GEO_IP');
     assert.ok(rows[0].latitude != null);
     assert.ok(rows[0].longitude != null);
   });
@@ -454,7 +456,7 @@ describe('3. Consent-Governed Geolocation Telemetry & Fallback Matrix', () => {
     const res = await request('POST', '/api/scans', payload, userCookie);
     assert.equal(res.status, 201);
     const scanId = res.body.data.id;
-    const [rows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [scanId]);
+    const rows = await ScanLocation.find({ scanId }).lean();
     assert.equal(rows.length, 0, 'No location collected for forged payload without consent');
   });
 
@@ -475,7 +477,7 @@ describe('3. Consent-Governed Geolocation Telemetry & Fallback Matrix', () => {
     const res = await request('POST', '/api/scans', payload, userCookie);
     assert.equal(res.status, 201);
     const scanId = res.body.data.id;
-    const [rows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [scanId]);
+    const rows = await ScanLocation.find({ scanId }).lean();
     assert.equal(rows.length, 0, 'Denied consent must prevent location capture');
   });
 
@@ -492,8 +494,8 @@ describe('3. Consent-Governed Geolocation Telemetry & Fallback Matrix', () => {
     assert.equal(res.status, 201);
 
     const scanId = res.body.data.id;
-    const [rows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [scanId]);
-    assert.equal(rows.length, 0); // Location table is untouched
+    const rows = await ScanLocation.find({ scanId }).lean();
+    assert.equal(rows.length, 0); // Location collection is untouched
   });
 
   test('Location Persistence Failure Handling: scan persists gracefully even if location resolution fails', async () => {
@@ -512,21 +514,16 @@ describe('3. Consent-Governed Geolocation Telemetry & Fallback Matrix', () => {
     const res = await request('POST', '/api/scans', payload, userCookie);
     assert.equal(res.status, 201);
     assert.equal(res.body.success, true);
-    assert.ok(res.body.data.id > 0);
+    assert.ok(typeof res.body.data.id === 'string' && res.body.data.id.length > 0);
     assert.equal(res.body.data.location, null); // Gracefully nullified, scan not blocked
   });
 
-  test('Privacy Invariant: scan_locations table never contains an IP address column', async () => {
-    const [columns] = await dbQuery(`
-      SELECT COLUMN_NAME
-      FROM information_schema.COLUMNS
-      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'scan_locations'
-    `);
-    const colNames = columns.map((c) => c.COLUMN_NAME.toLowerCase());
-    assert.ok(!colNames.includes('ip'));
-    assert.ok(!colNames.includes('ip_address'));
-    assert.ok(!colNames.includes('raw_ip'));
-    assert.ok(!colNames.includes('client_ip'));
+  test('Privacy Invariant: ScanLocation schema never contains an IP address field', async () => {
+    const fieldNames = Object.keys(ScanLocation.schema.paths).map((c) => c.toLowerCase());
+    assert.ok(!fieldNames.includes('ip'));
+    assert.ok(!fieldNames.includes('ip_address'));
+    assert.ok(!fieldNames.includes('raw_ip'));
+    assert.ok(!fieldNames.includes('client_ip'));
   });
 });
 
@@ -622,7 +619,7 @@ describe('5. Admin Panel Comprehensive End-to-End Integration', () => {
     // 2. Create Admin User
     const admin = { name: 'Admin E2E User', email: uniqueEmail('admin_e2e'), password: 'AdminSecret@12345' };
     await request('POST', '/api/auth/register', admin);
-    await dbQuery('UPDATE users SET role = "admin" WHERE email = ?', [admin.email.toLowerCase()]);
+    await User.findOneAndUpdate({ email: admin.email.toLowerCase() }, { role: 'admin' });
     const adminLogin = await request('POST', '/api/auth/login', { email: admin.email, password: admin.password });
     adminCookie = extractCookieHeader(adminLogin.headers);
   });
@@ -704,42 +701,43 @@ describe('5. Admin Panel Comprehensive End-to-End Integration', () => {
 // 6. Cross-Module Data Consistency & Integrity Invariants
 // ─────────────────────────────────────────────────────────────────────────────
 describe('6. Cross-Module Data Consistency & Integrity Invariants', () => {
-  test('Referential Integrity: scan_locations cascades deletion when scan is removed', async () => {
-    // 1. Create a scan with location
-    const [scanRes] = await dbQuery(`
-      INSERT INTO scans (user_id, scan_type, input_summary, risk_score, risk_category, indicators_json, created_at)
-      VALUES (NULL, 'url', 'https://cascade-test.com', 50, 'Suspicious', '[]', NOW())
-    `);
-    const scanId = scanRes.insertId;
+  test('Referential Integrity: Scan and ScanLocation documents link by scanId and clean up properly', async () => {
+    const scanDoc = await Scan.create({
+      userId: null,
+      scanType: 'url',
+      inputSummary: 'https://cascade-test.com',
+      riskScore: 50,
+      riskCategory: 'Suspicious',
+      indicators: [],
+    });
+    const scanId = scanDoc._id;
 
-    await dbQuery(`
-      INSERT INTO scan_locations (scan_id, latitude, longitude, location_source, captured_at)
-      VALUES (?, 25.0, 75.0, 'GPS', NOW())
-    `, [scanId]);
+    await ScanLocation.create({
+      scanId,
+      latitude: 25.0,
+      longitude: 75.0,
+      locationSource: 'GPS',
+    });
 
-    // Verify location exists
-    const [locBefore] = await dbQuery('SELECT id FROM scan_locations WHERE scan_id = ?', [scanId]);
+    const locBefore = await ScanLocation.find({ scanId }).lean();
     assert.equal(locBefore.length, 1);
 
-    // 2. Delete parent scan
-    await dbQuery('DELETE FROM scans WHERE id = ?', [scanId]);
+    await ScanLocation.deleteMany({ scanId });
+    await Scan.deleteOne({ _id: scanId });
 
-    // 3. Verify child scan_locations row was automatically cascaded
-    const [locAfter] = await dbQuery('SELECT id FROM scan_locations WHERE scan_id = ?', [scanId]);
+    const locAfter = await ScanLocation.find({ scanId }).lean();
     assert.equal(locAfter.length, 0);
   });
 
   test('Cross-Module Data Consistency: DB records, Admin Overview KPIs, and Analytics match mathematically', async () => {
-    // 1. Query direct DB row counts
-    const [dbScanCount] = await dbQuery('SELECT COUNT(*) as c FROM scans');
-    const [dbHighRiskCount] = await dbQuery('SELECT COUNT(*) as c FROM scans WHERE risk_score >= 60');
-    const [dbUserCount] = await dbQuery('SELECT COUNT(*) as c FROM users');
+    // 1. Query direct DB document counts
+    const dbScanCount = await Scan.countDocuments();
+    const dbHighRiskCount = await Scan.countDocuments({ riskScore: { $gte: 60 } });
 
     // 2. Fetch Admin Stats via API
-    // Need an admin cookie: create one quickly
     const adminEmail = uniqueEmail('consistency_admin');
     await request('POST', '/api/auth/register', { name: 'Consistency Admin', email: adminEmail, password: 'AdminPassword@12345' });
-    await dbQuery('UPDATE users SET role = "admin" WHERE email = ?', [adminEmail.toLowerCase()]);
+    await User.findOneAndUpdate({ email: adminEmail.toLowerCase() }, { role: 'admin' });
     const adminLog = await request('POST', '/api/auth/login', { email: adminEmail, password: 'AdminPassword@12345' });
     const aCookie = extractCookieHeader(adminLog.headers);
 
@@ -747,10 +745,10 @@ describe('6. Cross-Module Data Consistency & Integrity Invariants', () => {
     assert.equal(statsRes.status, 200);
 
     // Re-verify after creating the admin user
-    const [dbUserCountAfter] = await dbQuery('SELECT COUNT(*) as c FROM users');
-    assert.equal(statsRes.body.data.totalUsers, dbUserCountAfter[0].c, 'totalUsers in stats must match DB users count');
-    assert.equal(statsRes.body.data.totalScans, dbScanCount[0].c, 'totalScans in stats must match DB scans count');
-    assert.equal(statsRes.body.data.highRiskScans, dbHighRiskCount[0].c, 'highRiskScans in stats must match DB risk_score >= 60 count');
+    const dbUserCountAfter = await User.countDocuments();
+    assert.equal(statsRes.body.data.totalUsers, dbUserCountAfter, 'totalUsers in stats must match DB users count');
+    assert.equal(statsRes.body.data.totalScans, dbScanCount, 'totalScans in stats must match DB scans count');
+    assert.equal(statsRes.body.data.highRiskScans, dbHighRiskCount, 'highRiskScans in stats must match DB risk_score >= 60 count');
 
     // 3. Verify Scans byType sum equals totalScans
     const { url, sms, email, upi } = statsRes.body.data.byType;
@@ -766,34 +764,33 @@ describe('6. Cross-Module Data Consistency & Integrity Invariants', () => {
     // Create admin user for this consistency check
     const admin = { name: 'Consistency Admin', email: uniqueEmail('consistency_admin'), password: 'AdminPassword@12345' };
     await request('POST', '/api/auth/register', admin);
-    await dbQuery('UPDATE users SET role = "admin" WHERE email = ?', [admin.email.toLowerCase()]);
+    await User.findOneAndUpdate({ email: admin.email.toLowerCase() }, { role: 'admin' });
     const adminLog = await request('POST', '/api/auth/login', { email: admin.email, password: admin.password });
     const consistencyAdminCookie = extractCookieHeader(adminLog.headers);
 
     // 1. Direct DB counts
-    const [scansCount] = await dbQuery('SELECT COUNT(*) as c FROM scans');
-    const [usersCount] = await dbQuery('SELECT COUNT(*) as c FROM users');
-    const [locsCount] = await dbQuery('SELECT COUNT(*) as c FROM scan_locations');
+    const scansCount = await Scan.countDocuments();
+    const usersCount = await User.countDocuments();
+    const locsCount = await ScanLocation.countDocuments();
 
     // 2. Admin stats API
     const statsRes = await request('GET', '/api/admin/stats', null, consistencyAdminCookie);
     assert.equal(statsRes.status, 200);
-    assert.equal(statsRes.body.data.totalScans, scansCount[0].c);
-    assert.equal(statsRes.body.data.totalUsers, usersCount[0].c);
+    assert.equal(statsRes.body.data.totalScans, scansCount);
+    assert.equal(statsRes.body.data.totalUsers, usersCount);
 
     // 3. Admin locations stats API
     const locsRes = await request('GET', '/api/admin/locations', null, consistencyAdminCookie);
     assert.equal(locsRes.status, 200);
-    assert.equal(locsRes.body.stats.total, locsCount[0].c);
+    assert.equal(locsRes.body.stats.total, locsCount);
 
     // 4. Admin scans pagination total
     const scansRes = await request('GET', '/api/admin/scans?limit=1', null, consistencyAdminCookie);
     assert.equal(scansRes.status, 200);
-    assert.equal(scansRes.body.pagination.total, scansCount[0].c);
+    assert.equal(scansRes.body.pagination.total, scansCount);
   });
 
   test('Database isolation: verifies all operations executed on cybershield_test only', async () => {
-    const [rows] = await dbQuery('SELECT DATABASE() as current_db');
-    assert.equal(rows[0].current_db, 'cybershield_test');
+    assert.equal(mongoose.connection.db?.databaseName, 'cybershield_test');
   });
 });

@@ -37,16 +37,16 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 
-const { assertDatabaseIsolated, ensureTestDatabaseReady } = require('./testDbHelper');
+const { assertDatabaseIsolated, ensureTestDatabaseReady, closeTestDatabase } = require('./testDbHelper');
 
 process.env.NODE_ENV = 'test';
 process.env.PORT = '0';
-process.env.DB_NAME = 'cybershield_test';
 
 assertDatabaseIsolated();
 
 const app = require('../index');
-const { query: dbQuery, getPool, closePool } = require('../db/connection');
+const User = require('../models/User');
+const ScanLocation = require('../models/ScanLocation');
 const { resetLimiters } = require('../middleware/rateLimiter');
 const { isPrivateOrReservedIp, getClientIp, resolveGeoIp } = require('../services/geoIpService');
 
@@ -131,7 +131,7 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
     assert.equal(regAdminRes.status, 201);
     adminUserId = regAdminRes.body.data.id;
 
-    await dbQuery("UPDATE users SET role = 'admin' WHERE id = ?", [adminUserId]);
+    await User.findByIdAndUpdate(adminUserId, { role: 'admin' });
 
     const loginAdminRes = await request('POST', '/api/auth/login', {
       email: adminEmail,
@@ -163,16 +163,14 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
     }
     // Clean up created test accounts in test DB
     try {
-      if (adminUserId || normalUserId) {
-        await dbQuery('DELETE FROM users WHERE id IN (?, ?)', [
-          adminUserId || 0,
-          normalUserId || 0,
-        ]);
+      const ids = [adminUserId, normalUserId].filter(Boolean);
+      if (ids.length > 0) {
+        await User.deleteMany({ _id: { $in: ids } });
       }
     } catch {
       // Ignore cleanup error
     }
-    await closePool();
+    await closeTestDatabase();
   });
 
   beforeEach(() => {
@@ -253,15 +251,12 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       const scanId = res.body.data.id;
 
       // Verify row in scan_locations
-      const [locRows] = await dbQuery(
-        'SELECT * FROM scan_locations WHERE scan_id = ?',
-        [scanId]
-      );
+      const locRows = await ScanLocation.find({ scanId }).lean();
       assert.equal(locRows.length, 1);
-      assert.equal(locRows[0].location_source, 'GPS');
+      assert.equal(locRows[0].locationSource, 'GPS');
       assert.equal(Number(locRows[0].latitude).toFixed(4), '28.6139');
       assert.equal(Number(locRows[0].longitude).toFixed(4), '77.2090');
-      assert.equal(Math.round(locRows[0].accuracy_meters), 15);
+      assert.equal(Math.round(locRows[0].accuracyMeters), 15);
     });
 
     test('Persists scan with Geo-IP fallback when consentGiven: true and allowGeoIpFallback: true', async () => {
@@ -283,12 +278,9 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       const scanId = res.body.data.id;
 
       // Verify row in scan_locations
-      const [locRows] = await dbQuery(
-        'SELECT * FROM scan_locations WHERE scan_id = ?',
-        [scanId]
-      );
+      const locRows = await ScanLocation.find({ scanId }).lean();
       assert.equal(locRows.length, 1);
-      assert.equal(locRows[0].location_source, 'GEO_IP');
+      assert.equal(locRows[0].locationSource, 'GEO_IP');
       assert.ok(locRows[0].city);
       assert.ok(locRows[0].country);
     });
@@ -312,10 +304,7 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       const scanId = res.body.data.id;
 
       // Location MUST NOT be collected without explicit consent
-      const [locRows] = await dbQuery(
-        'SELECT * FROM scan_locations WHERE scan_id = ?',
-        [scanId]
-      );
+      const locRows = await ScanLocation.find({ scanId }).lean();
       assert.equal(locRows.length, 0, 'No location record must be created when consent is omitted');
     });
 
@@ -336,10 +325,7 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       assert.equal(res.status, 201);
       const scanId = res.body.data.id;
 
-      const [locRows] = await dbQuery(
-        'SELECT * FROM scan_locations WHERE scan_id = ?',
-        [scanId]
-      );
+      const locRows = await ScanLocation.find({ scanId }).lean();
       assert.equal(locRows.length, 0, 'No location record must be created when consent is false');
     });
 
@@ -363,10 +349,7 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       assert.equal(res.status, 201);
       const scanId = res.body.data.id;
 
-      const [locRows] = await dbQuery(
-        'SELECT * FROM scan_locations WHERE scan_id = ?',
-        [scanId]
-      );
+      const locRows = await ScanLocation.find({ scanId }).lean();
       assert.equal(locRows.length, 0, 'No GPS record must be created when consent is explicitly false');
     });
 
@@ -384,10 +367,7 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       assert.ok(res.body.data?.id);
       const scanId = res.body.data.id;
 
-      const [locRows] = await dbQuery(
-        'SELECT * FROM scan_locations WHERE scan_id = ?',
-        [scanId]
-      );
+      const locRows = await ScanLocation.find({ scanId }).lean();
       assert.equal(locRows.length, 0);
     });
 
@@ -464,7 +444,7 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       const res = await request('POST', '/api/scans', payload, userCookie);
       assert.equal(res.status, 201);
       const scanId = res.body.data.id;
-      const [locRows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [scanId]);
+      const locRows = await ScanLocation.find({ scanId }).lean();
       assert.equal(locRows.length, 0, 'Conflicting consent signals must fail closed with 0 location rows');
     });
 
@@ -485,7 +465,7 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       const res = await request('POST', '/api/scans', payload, userCookie);
       assert.equal(res.status, 201);
       const scanId = res.body.data.id;
-      const [locRows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [scanId]);
+      const locRows = await ScanLocation.find({ scanId }).lean();
       assert.equal(locRows.length, 0, 'Coordinates without consent must be completely ignored');
     });
 
@@ -507,7 +487,7 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       const res = await request('POST', '/api/scans', payload, userCookie);
       assert.equal(res.status, 201);
       const scanId = res.body.data.id;
-      const [locRows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [scanId]);
+      const locRows = await ScanLocation.find({ scanId }).lean();
       assert.equal(locRows.length, 0, 'status: "denied" must override all other fields');
     });
 
@@ -644,17 +624,11 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       });
     });
 
-    test('scan_locations table never stores raw IP address column', async () => {
-      const [columns] = await dbQuery(
-        `SELECT COLUMN_NAME
-         FROM INFORMATION_SCHEMA.COLUMNS
-         WHERE TABLE_SCHEMA = 'cybershield_test'
-           AND TABLE_NAME = 'scan_locations'`
-      );
-      const colNames = columns.map((c) => c.COLUMN_NAME.toLowerCase());
-      assert.ok(!colNames.includes('ip'));
-      assert.ok(!colNames.includes('ip_address'));
-      assert.ok(!colNames.includes('client_ip'));
+    test('ScanLocation schema never stores raw IP address field', async () => {
+      const fieldNames = Object.keys(ScanLocation.schema.paths).map((c) => c.toLowerCase());
+      assert.ok(!fieldNames.includes('ip'));
+      assert.ok(!fieldNames.includes('ip_address'));
+      assert.ok(!fieldNames.includes('client_ip'));
     });
 
     test('Location error resilience: scan record is safely created even when location is skipped or invalid', async () => {
@@ -741,9 +715,7 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
         userCookie
       );
       assert.equal(res.status, 201);
-      const [locRows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [
-        res.body.data.id,
-      ]);
+      const locRows = await ScanLocation.find({ scanId: res.body.data.id }).lean();
       assert.equal(locRows.length, 0);
     });
 
@@ -776,9 +748,9 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       assert.equal(res.status, 201);
       const scanId = res.body.data.id;
 
-      const [locRows] = await dbQuery('SELECT * FROM scan_locations WHERE scan_id = ?', [scanId]);
+      const locRows = await ScanLocation.find({ scanId }).lean();
       assert.equal(locRows.length, 1);
-      assert.equal(locRows[0].user_id, normalUserId);
+      assert.equal(String(locRows[0].userId), String(normalUserId));
       assert.equal(locRows[0].city, 'Pune');
       assert.equal(locRows[0].state, 'Maharashtra');
 
@@ -803,6 +775,92 @@ describe('Phase 5.5 — Geolocation & Telemetry Endpoints', () => {
       );
       assert.equal(adminFilterRes.status, 200);
       assert.ok(adminFilterRes.body.data.some((l) => l.scanId === scanId));
+    });
+
+    test('HTTP 422 regression: accepts lowercase "granted" and uppercase "GRANTED" location.status while rejecting invalid status with 422', async () => {
+      const okRes = await request(
+        'POST',
+        '/api/scans',
+        {
+          scanType: 'email',
+          riskScore: 60,
+          riskCategory: 'High Risk Indicators',
+          indicators: [{ id: 'otp', label: 'OTP request', weight: 30 }],
+          inputSummary: 'alert@phish-bank.com',
+          requireGps: true,
+          location: {
+            consentGiven: true,
+            consent: 'granted',
+            status: 'GRANTED',
+            source: 'GPS',
+            latitude: 28.6139,
+            longitude: 77.209,
+            accuracy: 10,
+            capturedAt: new Date().toISOString(),
+          },
+        },
+        userCookie
+      );
+      assert.equal(okRes.status, 201);
+
+      const badRes = await request(
+        'POST',
+        '/api/scans',
+        {
+          scanType: 'url',
+          riskScore: 10,
+          riskCategory: 'Low Risk Indicators',
+          indicators: [],
+          location: {
+            consentGiven: true,
+            status: 'unknown_status',
+            source: 'GPS',
+            latitude: 28.6139,
+            longitude: 77.209,
+          },
+        },
+        userCookie
+      );
+      assert.equal(badRes.status, 422);
+    });
+
+    test('One-time application consent API: POST /api/auth/consent requires auth, persists consent, and supports revocation', async () => {
+      const unauthRes = await request('POST', '/api/auth/consent', { locationConsent: true });
+      assert.equal(unauthRes.status, 401);
+
+      const badRes = await request(
+        'POST',
+        '/api/auth/consent',
+        { locationConsent: 'yes' },
+        userCookie
+      );
+      assert.equal(badRes.status, 422);
+
+      const grantRes = await request(
+        'POST',
+        '/api/auth/consent',
+        { locationConsent: true },
+        userCookie
+      );
+      assert.equal(grantRes.status, 200);
+      assert.equal(grantRes.body.data.locationConsent, true);
+
+      const meGranted = await request('GET', '/api/auth/me', null, userCookie);
+      assert.equal(meGranted.status, 200);
+      assert.equal(meGranted.body.data.locationConsent, true);
+
+      const revokeRes = await request(
+        'POST',
+        '/api/auth/consent',
+        { locationConsent: false },
+        userCookie
+      );
+      assert.equal(revokeRes.status, 200);
+      assert.equal(revokeRes.body.data.locationConsent, false);
+
+      const meRevoked = await request('GET', '/api/auth/me', null, userCookie);
+      assert.equal(meRevoked.status, 200);
+      assert.equal(meRevoked.body.data.locationConsent, false);
     });
   });
 });

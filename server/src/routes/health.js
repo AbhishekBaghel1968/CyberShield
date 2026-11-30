@@ -1,43 +1,32 @@
 /**
- * CyberShield Phase 3 & 5.9.4 — Health, Liveness & Readiness Endpoints
+ * CyberShield — Health, Liveness & Readiness Endpoints (MongoDB)
  *
- *  - GET /api/health       : Combined diagnostic health status (HTTP 200 if process alive)
- *  - GET /api/health/live  : Liveness probe (HTTP 200 if Express event loop is responsive)
- *  - GET /api/health/ready : Readiness probe (HTTP 200 if MySQL responds to ping; HTTP 503 if unavailable)
- *
- * Security: Never exposes credentials, SQL error details, or sensitive host topology.
+ *  - GET /api/health       : Combined diagnostic health status
+ *  - GET /api/health/live  : Liveness probe
+ *  - GET /api/health/ready : Readiness probe (HTTP 200 if MongoDB responds to ping; HTTP 503 if unavailable)
  */
 
 'use strict';
 
 const { Router } = require('express');
-const { getPool, getPoolMetrics } = require('../db/connection');
+const { mongoose, getPoolMetrics } = require('../db/connection');
 
 const router = Router();
 
-/**
- * Probes MySQL connectivity via a pooled connection ping without exposing raw errors.
- * Can be overridden cleanly on router._probeDatabase for isolated readiness unit tests.
- */
 async function probeDatabase() {
   let dbStatus = 'unavailable';
   let dbLatencyMs = null;
-  let conn = null;
 
   try {
-    const pool = getPool();
-    const start = process.hrtime.bigint();
-    conn = await pool.getConnection();
-    await conn.ping();
-    const end = process.hrtime.bigint();
-    dbLatencyMs = Number((Number(end - start) / 1e6).toFixed(2));
-    dbStatus = 'connected';
+    if (mongoose.connection.readyState === 1 && mongoose.connection.db) {
+      const start = process.hrtime.bigint();
+      await mongoose.connection.db.admin().ping();
+      const end = process.hrtime.bigint();
+      dbLatencyMs = Number((Number(end - start) / 1e6).toFixed(2));
+      dbStatus = 'connected';
+    }
   } catch {
     dbStatus = 'unavailable';
-  } finally {
-    if (conn) {
-      conn.release();
-    }
   }
 
   return {
@@ -82,7 +71,7 @@ router.get('/', async (_req, res) => {
     success: true,
     service: 'CyberShield API',
     version: '3.0.0',
-    phase: 'Phase 3 — Backend & MySQL Foundation',
+    databaseEngine: 'MongoDB',
     status: 'ok',
     ready: dbStatus === 'connected',
     database: dbStatus,

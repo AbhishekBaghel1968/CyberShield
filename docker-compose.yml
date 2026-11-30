@@ -1,117 +1,64 @@
-# CyberShield — Staging / Production Docker Compose Stack
-# Orchestrates MySQL 8.4, Express API Backend, and Nginx Frontend/Reverse Proxy.
+# ==============================================================================
+# CyberShield — Production & Staging Docker Compose Stack
+# Connects backend to your external MongoDB URI (e.g. MongoDB Atlas).
 #
-# Architecture Note:
-#   - MySQL (port 3306) stays isolated on the private `cybershield_net` bridge network (never published publicly).
-#   - `frontend` (Nginx) exposes HTTP port `${HTTP_PORT:-80}:80` intended to sit behind an external
-#     TLS-terminating reverse proxy / load balancer (Cloudflare, AWS ALB, or host Nginx + Certbot).
-#   - Image tags default to `latest` and support deterministic rollback via `IMAGE_TAG=<prev_tag>`.
-#   - Bounded json-file log rotation prevents disk exhaustion on all containers.
+# Usage:
+#   1. Copy .env.production.example to .env.production and configure real secrets
+#      including MONGODB_URI, JWT_SECRET, and CLIENT_ORIGIN.
+#   2. Build and start:
+#      docker compose --env-file .env.production up -d --build
+#   3. Verify health:
+#      docker compose ps
+#      curl -fsS http://127.0.0.1/api/health/ready
+# ==============================================================================
 
 services:
-  db:
-    image: mysql:8.4
-    container_name: cybershield-db
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: ${DB_NAME:-cybershield_staging}
-      MYSQL_USER: ${DB_USER:-cybershield_app}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set}
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
-    volumes:
-      - cybershield_mysql_data:/var/lib/mysql
-      - ./server/src/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 20s
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "5"
-    networks:
-      - cybershield_net
-
+  # ── Backend Express API ─────────────────────────────────────────────────────
   backend:
-    image: cybershield-api:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile
       target: backend
-    container_name: cybershield-api
+    container_name: cybershield-backend
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
     environment:
-      NODE_ENV: ${NODE_ENV:-staging}
+      NODE_ENV: ${NODE_ENV:-production}
       PORT: 5000
-      DB_HOST: ${DB_HOST:-db}
-      DB_PORT: ${DB_PORT:-3306}
-      DB_USER: ${DB_USER:-cybershield_app}
-      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
-      DB_NAME: ${DB_NAME:-cybershield_staging}
-      DB_CONNECTION_LIMIT: ${DB_CONNECTION_LIMIT:-20}
-      DB_QUEUE_LIMIT: ${DB_QUEUE_LIMIT:-100}
-      DB_SSL: ${DB_SSL:-false}
-      DB_SSL_REJECT_UNAUTHORIZED: ${DB_SSL_REJECT_UNAUTHORIZED:-true}
-      DB_CA_CERT_PATH: ${DB_CA_CERT_PATH:-}
-      DB_CA_CERT: ${DB_CA_CERT:-}
-      SKIP_STARTUP_MIGRATIONS: ${SKIP_STARTUP_MIGRATIONS:-false}
-      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost}
-      TRUST_PROXY: ${TRUST_PROXY:-1}
-      COOKIE_SECURE: ${COOKIE_SECURE:-false}
-      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      MONGODB_URI: ${MONGODB_URI:?MONGODB_URI must be set}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:?CLIENT_ORIGIN must be set}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
-      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
-      GEOIP_API_KEY: ${GEOIP_API_KEY:-}
-      GEOIP_PROVIDER_URL: ${GEOIP_PROVIDER_URL:-}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      COOKIE_SAME_SITE: ${COOKIE_SAME_SITE:-lax}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       ADMIN_BOOTSTRAP_SECRET: ${ADMIN_BOOTSTRAP_SECRET:-}
-    volumes:
-      - ./server/backups:/app/server/backups
-      # Mount CA certificates read-only when DB_SSL=true with a custom CA bundle:
-      # - ./certs:/etc/ssl/cybershield:ro
-    mem_limit: 512m
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "5"
-    networks:
-      - cybershield_net
+    expose:
+      - "5000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5000/api/health/ready > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
+  # ── Frontend Static SPA + Nginx Reverse Proxy ───────────────────────────────
   frontend:
-    image: cybershield-web:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile
       target: frontend
       args:
         VITE_API_BASE_URL: ""
-    container_name: cybershield-web
+    container_name: cybershield-frontend
     restart: unless-stopped
     depends_on:
       backend:
         condition: service_healthy
     ports:
       - "${HTTP_PORT:-80}:80"
-    mem_limit: 256m
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "5"
-    networks:
-      - cybershield_net
-
-volumes:
-  cybershield_mysql_data:
-    driver: local
-
-networks:
-  cybershield_net:
-    driver: bridge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

@@ -1,5 +1,5 @@
 /**
- * CyberShield — Public UI Cleanup, Auth-Gate & Incident Payload Tests (Vitest)
+ * CyberShield — Public UI Cleanup, One-Time Consent, Direct Scan & 422 Regression Tests (Vitest)
  */
 
 import fs from 'node:fs';
@@ -13,10 +13,7 @@ describe('Public UI Status Cleanup & Policy Routes', () => {
     'src/components/Footer.jsx',
     'src/components/Hero.jsx',
     'src/components/About.jsx',
-    'src/components/FutureFeatureModal.jsx',
     'src/components/UnifiedScanner.jsx',
-    'src/components/AnalysisCards.jsx',
-    'src/components/EmailAnalysisForm.jsx',
   ];
 
   it('removes internal Phase 1/2/3 roadmap and academic minor project notices from public UI components', () => {
@@ -48,51 +45,60 @@ describe('Public UI Status Cleanup & Policy Routes', () => {
     expect(appContent).toContain('<ScannerPage />');
   });
 
-  it('UnifiedScanner enforces auth gate for logged-out visitors and mandatory GPS gate without watchPosition', () => {
+  it('UnifiedScanner uses one-time consent, direct fresh GPS on Analyse, duplicate lock, and guaranteed finally cleanup across all 5 tabs', () => {
     const scannerCode = fs.readFileSync(
       path.resolve(process.cwd(), 'src/components/UnifiedScanner.jsx'),
       'utf8'
     );
-    expect(scannerCode).toContain('ScannerAuthGate');
-    expect(scannerCode).toContain('Allow Location & Continue');
-    expect(scannerCode).toContain('Retry Permission');
-    expect(scannerCode).toContain('Cancel / Return');
+    expect(scannerCode).toContain('OneTimeConsentModal');
+    expect(scannerCode).toContain('hasUserAppConsent(user)');
+    expect(scannerCode).toContain('inFlightRef');
+    expect(scannerCode).toContain('finally {');
+    expect(scannerCode).toContain('Retry GPS & Analyse');
     expect(scannerCode).not.toContain('watchPosition');
     expect(scannerCode).not.toContain('allowGeoIpFallback: true');
   });
 });
 
-describe('Frontend API Payloads (Mandatory GPS & Separate Fraud Incidents)', () => {
+describe('Frontend API Payloads — HTTP 422 Prevention & Incident Separation', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('saveScanResult includes requireGps: true by default alongside fresh GPS payload', async () => {
+  it('saveScanResult sends clean DTO with lowercase location.status, integer score, and <=512 char summary', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({
       data: { success: true, data: { id: 101 } },
     });
 
+    const longInput = 'x'.repeat(900);
     await saveScanResult({
-      scanType: 'url',
-      riskScore: 75,
+      scanType: 'sms',
+      riskScore: 74.6,
       riskCategory: 'High Risk Indicators',
-      indicators: [{ id: 'ip_host', label: 'Raw IP host', weight: 40 }],
-      inputSummary: 'http://198.51.100.1/login',
+      indicators: [{ id: 'urgent', label: 'Urgent message', weight: 25 }],
+      inputSummary: longInput,
       location: {
+        allowed: true,
+        status: 'GRANTED', // Simulating any uppercase caller value
         consentGiven: true,
         source: 'GPS',
         latitude: 19.076,
         longitude: 72.8777,
         accuracy: 15,
         capturedAt: '2026-11-30T10:00:00.000Z',
+        guidance: 'Extra UI field that should not leak into API DTO',
       },
     });
 
     expect(postSpy).toHaveBeenCalledTimes(1);
     const [, sentPayload] = postSpy.mock.calls[0];
+    expect(sentPayload.riskScore).toBe(75);
+    expect(sentPayload.inputSummary.length).toBe(512);
     expect(sentPayload.requireGps).toBe(true);
-    expect(sentPayload.location.requireGps).toBe(true);
-    expect(sentPayload.location.source).toBe('GPS');
+    expect(sentPayload.location.status).toBe('granted');
+    expect(sentPayload.location.consent).toBe('granted');
+    expect(sentPayload.location.consentGiven).toBe(true);
+    expect(sentPayload.location.guidance).toBeUndefined();
   });
 
   it('createFraudIncident posts manual Reported Fraud Location fields without copying GPS telemetry', async () => {

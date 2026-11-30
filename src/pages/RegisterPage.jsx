@@ -24,9 +24,12 @@ import {
   ArrowLeft,
   CheckCircle2,
   Loader2,
+  MapPin,
+  Navigation,
 } from 'lucide-react';
 import EmergencyBanner from '../components/EmergencyBanner';
 import { useAuth } from '../context/AuthContext';
+import { captureFreshGpsLocation, GPS_STATUS } from '../services/locationService';
 
 function inputClass(hasError) {
   return `w-full rounded-xl border bg-[#080d18] px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 transition ${
@@ -88,6 +91,9 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [locationConsent, setLocationConsent] = useState(false);
+  const [browserGpsState, setBrowserGpsState] = useState('idle'); // 'idle' | 'requesting' | 'granted' | 'denied' | 'error'
+  const [browserGpsMessage, setBrowserGpsMessage] = useState('');
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -116,8 +122,30 @@ export default function RegisterPage() {
     if (!confirm) errs.confirm = 'Please confirm your password.';
     else if (confirm !== password) errs.confirm = 'Passwords do not match.';
 
-    if (!agreed) errs.agreed = 'You must agree to the terms before registering.';
+    if (!agreed) errs.agreed = 'You must agree to the Terms and Privacy Policy before registering.';
+    if (!locationConsent) {
+      errs.locationConsent =
+        'One-time location consent is required so CyberShield can capture fresh GPS snapshots when you run scans.';
+    }
     return errs;
+  }
+
+  async function handleEnableBrowserLocation() {
+    setBrowserGpsState('requesting');
+    setBrowserGpsMessage('');
+    const loc = await captureFreshGpsLocation(true);
+    if (loc.allowed) {
+      setLocationConsent(true);
+      if (errors.locationConsent) setErrors((p) => ({ ...p, locationConsent: null }));
+      setBrowserGpsState('granted');
+      setBrowserGpsMessage('Browser location permission granted.');
+    } else if (loc.gpsStatus === GPS_STATUS.DENIED) {
+      setBrowserGpsState('denied');
+      setBrowserGpsMessage(loc.guidance || 'Browser location permission was denied.');
+    } else {
+      setBrowserGpsState('error');
+      setBrowserGpsMessage(loc.error || 'Could not verify browser location right now.');
+    }
   }
 
   async function handleSubmit(e) {
@@ -130,7 +158,7 @@ export default function RegisterPage() {
 
     setSubmitting(true);
     try {
-      await register(name.trim(), email.trim().toLowerCase(), password);
+      await register(name.trim(), email.trim().toLowerCase(), password, locationConsent);
       // Redirect to login with a success message in location state
       navigate('/login', {
         replace: true,
@@ -346,6 +374,71 @@ export default function RegisterPage() {
                 )}
               </div>
 
+              {/* One-Time Application Location Consent */}
+              <div className="rounded-2xl border border-cyan-500/20 bg-[#080d18] p-4 space-y-3">
+                <div className="flex items-start gap-2.5">
+                  <div className="rounded-lg bg-cyan-400/10 p-1.5 text-cyan-400 shrink-0 mt-0.5">
+                    <MapPin size={15} />
+                  </div>
+                  <div className="text-xs text-slate-300 space-y-1">
+                    <p className="font-semibold text-white">One-Time Scan Location Consent</p>
+                    <p className="text-slate-400 leading-relaxed">
+                      CyberShield uses your device&apos;s fresh GPS snapshot (<code className="text-cyan-300">maximumAge: 0</code>) only when you submit a scan to log verified scan-time security context (never background tracking, and never to locate scammers).
+                    </p>
+                  </div>
+                </div>
+
+                <label className="flex items-start gap-3 cursor-pointer select-none">
+                  <input
+                    id="location-consent-agree"
+                    type="checkbox"
+                    checked={locationConsent}
+                    disabled={submitting}
+                    onChange={(e) => {
+                      setLocationConsent(e.target.checked);
+                      if (errors.locationConsent) setErrors((p) => ({ ...p, locationConsent: null }));
+                    }}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-700 bg-slate-800 accent-cyan-400"
+                  />
+                  <span className="text-xs text-slate-200 leading-relaxed">
+                    I give one-time consent for CyberShield to automatically capture a fresh browser GPS coordinate snapshot whenever I click Analyse. <span className="text-cyan-400">*</span>
+                  </span>
+                </label>
+
+                {errors.locationConsent && (
+                  <p role="alert" className="flex items-center gap-1.5 text-xs text-rose-400">
+                    <AlertCircle size={12} /> {errors.locationConsent}
+                  </p>
+                )}
+
+                <div className="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80">
+                  <button
+                    type="button"
+                    onClick={handleEnableBrowserLocation}
+                    disabled={submitting || browserGpsState === 'requesting'}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-[11px] font-semibold text-cyan-300 hover:bg-cyan-400/20 transition disabled:opacity-60"
+                  >
+                    {browserGpsState === 'requesting' ? (
+                      <>
+                        <Loader2 size={12} className="animate-spin" /> Checking Browser Location…
+                      </>
+                    ) : (
+                      <>
+                        <Navigation size={12} /> Allow Browser Location Now (Optional)
+                      </>
+                    )}
+                  </button>
+                  {browserGpsState === 'granted' && (
+                    <span className="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
+                      <CheckCircle2 size={12} /> Browser GPS Enabled
+                    </span>
+                  )}
+                </div>
+                {browserGpsMessage && browserGpsState !== 'granted' && (
+                  <p className="text-[11px] text-amber-300 leading-relaxed">{browserGpsMessage}</p>
+                )}
+              </div>
+
               {/* Terms checkbox */}
               <div>
                 <label className="flex items-start gap-3 cursor-pointer select-none">
@@ -362,19 +455,19 @@ export default function RegisterPage() {
                   />
                   <span className="text-sm text-slate-300">
                     I agree to the{' '}
-                    <button
-                      type="button"
-                      className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 focus:outline-none"
+                    <Link
+                      to="/terms"
+                      className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
                     >
                       Terms of Service
-                    </button>{' '}
+                    </Link>{' '}
                     and{' '}
-                    <button
-                      type="button"
-                      className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 focus:outline-none"
+                    <Link
+                      to="/privacy-policy"
+                      className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
                     >
                       Privacy Policy
-                    </button>
+                    </Link>
                   </span>
                 </label>
                 {errors.agreed && (

@@ -16,11 +16,9 @@
 
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const mysql = require('mysql2/promise');
 
-const { assertDatabaseIsolated, ensureTestDatabaseReady } = require('./testDbHelper');
-const { getPool, closePool } = require('../db/connection');
+const { assertDatabaseIsolated, ensureTestDatabaseReady, closeTestDatabase } = require('./testDbHelper');
+const { mongoose, connectDatabase } = require('../db/connection');
 
 describe('Database Isolation & Security Verification', () => {
   before(async () => {
@@ -28,20 +26,19 @@ describe('Database Isolation & Security Verification', () => {
   });
 
   after(async () => {
-    await closePool();
+    await closeTestDatabase();
   });
 
   test('active test connection strictly operates on cybershield_test', async () => {
-    const pool = getPool();
-    const [rows] = await pool.query('SELECT DATABASE() AS current_db');
-    assert.equal(rows[0].current_db, 'cybershield_test');
-    assert.notEqual(rows[0].current_db, 'cybershield');
+    const activeDb = mongoose.connection.db?.databaseName;
+    assert.equal(activeDb, 'cybershield_test');
+    assert.notEqual(activeDb, 'cybershield');
   });
 
-  test('attempting to connect to development database "cybershield" in test environment throws fatal error', () => {
-    const originalDb = process.env.DB_NAME;
+  test('attempting to connect to development database "cybershield" in test environment throws fatal error', async () => {
+    const originalTestUri = process.env.MONGODB_TEST_URI;
     try {
-      process.env.DB_NAME = 'cybershield';
+      process.env.MONGODB_TEST_URI = 'mongodb://127.0.0.1:27017/cybershield';
       assert.throws(
         () => {
           assertDatabaseIsolated();
@@ -53,35 +50,17 @@ describe('Database Isolation & Security Verification', () => {
           );
         }
       );
-    } finally {
-      process.env.DB_NAME = originalDb;
-    }
-  });
 
-  test('development database "cybershield" retains all original records', async () => {
-    // Read from dev database using direct connection to verify preservation
-    const devConn = await mysql.createConnection({
-      host: process.env.DB_HOST || 'localhost',
-      user: process.env.DB_USER || 'cybershield_app',
-      password: process.env.DB_PASSWORD,
-      database: 'cybershield',
-      port: Number(process.env.DB_PORT) || 3306,
-    });
-
-    try {
-      const [userRows] = await devConn.query('SELECT COUNT(*) AS total FROM users');
-      assert.ok(
-        userRows[0].total >= 73,
-        `Development users must be preserved (found ${userRows[0].total})`
-      );
-
-      const [scanRows] = await devConn.query('SELECT COUNT(*) AS total FROM scans');
-      assert.ok(
-        scanRows[0].total >= 23,
-        `Development scans must be preserved (found ${scanRows[0].total})`
+      await assert.rejects(
+        () => connectDatabase('mongodb://127.0.0.1:27017/cybershield'),
+        (err) => err.message.includes('cybershield')
       );
     } finally {
-      await devConn.end();
+      if (originalTestUri === undefined) {
+        delete process.env.MONGODB_TEST_URI;
+      } else {
+        process.env.MONGODB_TEST_URI = originalTestUri;
+      }
     }
   });
 });

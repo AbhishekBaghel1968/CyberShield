@@ -868,7 +868,28 @@ function FraudIncidentsSection({
 
 // ── Profile section ──────────────────────────────────────────────────────────
 
-function MyProfile({ user }) {
+function MyProfile({ user, onUpdateConsent }) {
+  const [updatingConsent, setUpdatingConsent] = useState(false);
+  const [consentMessage, setConsentMessage] = useState('');
+  const consentGranted = Boolean(user?.locationConsent);
+
+  async function handleToggleConsent() {
+    setUpdatingConsent(true);
+    setConsentMessage('');
+    try {
+      await onUpdateConsent(!consentGranted);
+      setConsentMessage(
+        !consentGranted
+          ? 'One-time application location consent granted.'
+          : 'Application location consent revoked. You will be asked again before running a scan.'
+      );
+    } catch (err) {
+      setConsentMessage(err?.message || 'Failed to update location consent preference.');
+    } finally {
+      setUpdatingConsent(false);
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-white/10 bg-[#10192d] p-6">
@@ -912,14 +933,41 @@ function MyProfile({ user }) {
           ))}
         </div>
 
-        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-xs text-slate-300 space-y-2">
-          <p className="font-semibold text-cyan-300 flex items-center gap-1.5">
-            <Lock size={14} /> Active Security &amp; Location Policy
-          </p>
+        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-xs text-slate-300 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold text-cyan-300 flex items-center gap-1.5">
+              <Lock size={14} /> Application-Level Location Consent
+            </p>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border ${
+                consentGranted
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                  : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+              }`}
+            >
+              {consentGranted ? 'Granted' : 'Not Granted / Revoked'}
+            </span>
+          </div>
           <p className="text-slate-400 leading-relaxed">
-            Every scan requests fresh browser GPS permission (zero cached or background tracking). Your scan history, Scan Locations, and Fraud Reports are strictly isolated to your authenticated session.
+            Every scan acquires fresh browser GPS (<code className="text-cyan-300">maximumAge: 0</code>) with zero background tracking. Revoking application consent will prompt you again before your next scan.
           </p>
-          <div className="flex flex-wrap gap-4 pt-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={updatingConsent}
+              onClick={handleToggleConsent}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition border disabled:opacity-50 ${
+                consentGranted
+                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20'
+                  : 'border-cyan-400/30 bg-cyan-400/15 text-cyan-300 hover:bg-cyan-400/25'
+              }`}
+            >
+              {updatingConsent
+                ? 'Updating…'
+                : consentGranted
+                ? 'Revoke Location Consent'
+                : 'Grant Location Consent'}
+            </button>
             <Link to="/privacy-policy" className="text-cyan-400 underline hover:text-cyan-300">
               Privacy Policy
             </Link>
@@ -927,6 +975,7 @@ function MyProfile({ user }) {
               Terms &amp; Conditions
             </Link>
           </div>
+          {consentMessage && <p className="text-[11px] text-cyan-200">{consentMessage}</p>}
         </div>
       </div>
     </div>
@@ -957,7 +1006,7 @@ function SafetySection() {
 export default function UserDashboard() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, logout } = useAuth();
+  const { user, logout, saveLocationConsent } = useAuth();
 
   const urlTab = searchParams.get('tab') || 'overview';
   const urlScanId = searchParams.get('scanId') || '';
@@ -1128,7 +1177,9 @@ export default function UserDashboard() {
             />
           )}
 
-          {active === 'profile' && <MyProfile user={user} />}
+          {active === 'profile' && (
+            <MyProfile user={user} onUpdateConsent={saveLocationConsent} />
+          )}
           {active === 'safety' && <SafetySection />}
         </main>
       </div>

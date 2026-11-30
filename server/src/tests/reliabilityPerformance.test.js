@@ -25,17 +25,16 @@ const jwt = require('jsonwebtoken');
 // ── Strict Database Isolation Guard ──────────────────────────────────────────
 process.env.NODE_ENV = 'test';
 process.env.PORT = '0';
-process.env.DB_NAME = 'cybershield_test';
 process.env.JWT_SECRET = 'a_very_secret_key_that_is_at_least_32_characters_long';
 
-const { assertDatabaseIsolated, ensureTestDatabaseReady } = require('./testDbHelper');
+const { assertDatabaseIsolated, ensureTestDatabaseReady, closeTestDatabase } = require('./testDbHelper');
 assertDatabaseIsolated();
 
 const app = require('../index');
-const { getPool, getPoolMetrics, closePool, query: dbQuery } = require('../db/connection');
+const { mongoose, getPoolMetrics, testConnection } = require('../db/connection');
+const User = require('../models/User');
 const logger = require('../utils/logger');
 const { resolveGeoIp, clearGeoIpCache } = require('../services/geoIpService');
-const { createBackup } = require('../../scripts/backupDb');
 
 let server;
 let adminCookie;
@@ -88,24 +87,28 @@ describe('Phase 5.7 — Backend Reliability & Performance Optimization', () => {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 
     // Ensure a test admin user exists in cybershield_test
-    const [adminRows] = await dbQuery('SELECT id FROM users WHERE role = "admin" LIMIT 1');
-    let adminId = adminRows[0]?.id;
-    if (!adminId) {
-      const [insertRes] = await dbQuery(
-        'INSERT INTO users (name, email, password_hash, role) VALUES ("Reliability Admin", "admin_rel@test.local", "hash", "admin")'
-      );
-      adminId = insertRes.insertId;
+    let adminDoc = await User.findOne({ role: 'admin' }).lean();
+    if (!adminDoc) {
+      adminDoc = await User.create({
+        name: 'Reliability Admin',
+        email: 'admin_rel@test.local',
+        passwordHash: 'hash',
+        role: 'admin',
+      });
     }
+    const adminId = String(adminDoc._id);
 
     // Ensure a test normal user exists in cybershield_test
-    const [userRows] = await dbQuery('SELECT id FROM users WHERE role = "user" LIMIT 1');
-    let normalId = userRows[0]?.id;
-    if (!normalId) {
-      const [insertUser] = await dbQuery(
-        'INSERT INTO users (name, email, password_hash, role) VALUES ("Reliability User", "user_rel@test.local", "hash", "user")'
-      );
-      normalId = insertUser.insertId;
+    let userDoc = await User.findOne({ role: 'user' }).lean();
+    if (!userDoc) {
+      userDoc = await User.create({
+        name: 'Reliability User',
+        email: 'user_rel@test.local',
+        passwordHash: 'hash',
+        role: 'user',
+      });
     }
+    const normalId = String(userDoc._id);
     testUserId = normalId;
 
     const adminToken = jwt.sign(
@@ -127,7 +130,7 @@ describe('Phase 5.7 — Backend Reliability & Performance Optimization', () => {
     if (server) {
       await new Promise((resolve) => server.close(resolve));
     }
-    await closePool();
+    await closeTestDatabase();
   });
 
   beforeEach(() => {
@@ -136,12 +139,11 @@ describe('Phase 5.7 — Backend Reliability & Performance Optimization', () => {
 
   // ── 1. Connection Pool & Operational Health Metrics ────────────────────────
   describe('1. Connection Pool & Health Monitoring', () => {
-    test('getPoolMetrics returns connection pool metrics structure', () => {
+    test('getPoolMetrics returns connection metrics structure', () => {
       const metrics = getPoolMetrics();
       assert.strictEqual(typeof metrics.initialized, 'boolean');
-      assert.strictEqual(typeof metrics.totalConnections, 'number');
-      assert.strictEqual(typeof metrics.freeConnections, 'number');
-      assert.strictEqual(typeof metrics.queuedRequests, 'number');
+      assert.strictEqual(typeof metrics.readyState, 'number');
+      assert.strictEqual(typeof metrics.status, 'string');
     });
 
     test('GET /api/health includes dbLatencyMs and pool operational metrics', async () => {
@@ -256,7 +258,7 @@ describe('Phase 5.7 — Backend Reliability & Performance Optimization', () => {
       // Endpoint must still succeed (HTTP 201) because location failure is non-fatal
       assert.strictEqual(res.status, 201);
       assert.strictEqual(res.body.success, true);
-      assert.ok(res.body.data.id > 0);
+      assert.ok(typeof res.body.data.id === 'string' && res.body.data.id.length > 0);
     });
   });
 
@@ -320,32 +322,19 @@ describe('Phase 5.7 — Backend Reliability & Performance Optimization', () => {
     });
   });
 
-  // ── 7. Database Backup Utility & Safety Gating ──────────────────────────────
-  describe('7. Database Backup Utility & Safety Gating', () => {
-    test('createBackup produces valid SQL dump file with integrity report', async () => {
-      const result = await createBackup();
-      assert.strictEqual(result.success, true);
-      assert.ok(fs.existsSync(result.backupFilePath), 'Backup file must exist on disk');
-
-      const content = fs.readFileSync(result.backupFilePath, 'utf8');
-      assert.ok(content.includes('CyberShield Database Backup'), 'Backup must contain valid header');
-      assert.ok(content.includes('DROP TABLE IF EXISTS `scans`'), 'Backup must contain scans table DDL');
-      assert.strictEqual(typeof result.integrityReport, 'object');
-
-      // Cleanup generated test backup file
-      try {
-        fs.unlinkSync(result.backupFilePath);
-      } catch {
-        // Ignore unlink error
-      }
+  // ── 7. MongoDB Connection Health & Readiness Verification ──────────────────
+  describe('7. MongoDB Connection Health & Readiness Verification', () => {
+    test('testConnection and admin ping succeed against active MongoDB deployment', async () => {
+      await testConnection();
+      const pingRes = await mongoose.connection.db.admin().ping();
+      assert.strictEqual(pingRes.ok, 1);
     });
   });
 
   // ── 8. Database Isolation Verification ─────────────────────────────────────
   describe('8. Database Isolation Verification', () => {
     test('Strictly operates against cybershield_test database only', async () => {
-      const [rows] = await dbQuery('SELECT DATABASE() AS current_db');
-      assert.strictEqual(rows[0].current_db, 'cybershield_test');
+      assert.strictEqual(mongoose.connection.db?.databaseName, 'cybershield_test');
     });
   });
 });

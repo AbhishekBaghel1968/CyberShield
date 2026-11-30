@@ -18,13 +18,11 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const jwt = require('jsonwebtoken');
 const { resetLimiters } = require('../middleware/rateLimiter');
-const { closePool } = require('../db/connection');
-const { assertDatabaseIsolated, ensureTestDatabaseReady } = require('./testDbHelper');
+const { assertDatabaseIsolated, ensureTestDatabaseReady, closeTestDatabase } = require('./testDbHelper');
 
 // ── Strict Database Isolation Guard ──────────────────────────────────────────
 process.env.NODE_ENV = 'test';
 process.env.PORT = '0';
-process.env.DB_NAME = 'cybershield_test';
 
 assertDatabaseIsolated();
 
@@ -82,7 +80,7 @@ describe('Phase 5.6 — Complete Security Hardening & Production Readiness', () 
     if (server) {
       await new Promise((resolve) => server.close(resolve));
     }
-    await closePool();
+    await closeTestDatabase();
   });
 
   beforeEach(async () => {
@@ -304,18 +302,14 @@ describe('Phase 5.6 — Complete Security Hardening & Production Readiness', () 
       const { validateEnv } = app;
       const validRes = validateEnv({
         JWT_SECRET: 'a'.repeat(64),
-        DB_HOST: 'localhost',
-        DB_USER: 'cybershield_app',
-        DB_NAME: 'cybershield_test',
+        MONGODB_URI: 'mongodb://127.0.0.1:27017/cybershield_test',
         COOKIE_SECURE: 'true',
       });
       assert.strictEqual(validRes.valid, true);
 
       const invalidRes = validateEnv({
         JWT_SECRET: 'a'.repeat(64),
-        DB_HOST: 'localhost',
-        DB_USER: 'cybershield_app',
-        DB_NAME: 'cybershield_test',
+        MONGODB_URI: 'mongodb://127.0.0.1:27017/cybershield_test',
         COOKIE_SECURE: 'invalid_boolean',
       });
       assert.strictEqual(invalidRes.valid, false);
@@ -326,9 +320,7 @@ describe('Phase 5.6 — Complete Security Hardening & Production Readiness', () 
       const { validateEnv } = app;
       const base = {
         JWT_SECRET: 'a'.repeat(64),
-        DB_HOST: 'localhost',
-        DB_USER: 'cybershield_app',
-        DB_NAME: 'cybershield_test',
+        MONGODB_URI: 'mongodb://127.0.0.1:27017/cybershield_test',
       };
       assert.strictEqual(validateEnv({ ...base, COOKIE_SAMESITE: 'strict' }).valid, true);
       assert.strictEqual(validateEnv({ ...base, COOKIE_SAMESITE: 'lax' }).valid, true);
@@ -346,21 +338,16 @@ describe('Phase 5.6 — Complete Security Hardening & Production Readiness', () 
       assert.ok(invalid.errors.some((e) => e.includes('COOKIE_SAMESITE')));
     });
 
-    test('validateEnv validates DB_SSL and DB_SSL_REJECT_UNAUTHORIZED boolean flags', () => {
+    test('validateEnv validates MONGODB_URI scheme format', () => {
       const { validateEnv } = app;
       const base = {
         JWT_SECRET: 'a'.repeat(64),
-        DB_HOST: 'localhost',
-        DB_USER: 'cybershield_app',
-        DB_NAME: 'cybershield_test',
+        MONGODB_URI: 'mongodb+srv://user:pass@cluster.mongodb.net/cybershield',
       };
-      assert.strictEqual(
-        validateEnv({ ...base, DB_SSL: 'true', DB_SSL_REJECT_UNAUTHORIZED: 'true' }).valid,
-        true
-      );
-      const invalid = validateEnv({ ...base, DB_SSL: 'yes' });
+      assert.strictEqual(validateEnv(base).valid, true);
+      const invalid = validateEnv({ ...base, MONGODB_URI: 'mysql://localhost:3306/cybershield' });
       assert.strictEqual(invalid.valid, false);
-      assert.ok(invalid.errors.some((e) => e.includes('DB_SSL')));
+      assert.ok(invalid.errors.some((e) => e.includes('MONGODB_URI')));
     });
 
     test('404 route returns consistent sanitized JSON structure', async () => {
@@ -404,7 +391,6 @@ describe('Phase 5.6 — Complete Security Hardening & Production Readiness', () 
   describe('7. Database Isolation Verification', () => {
     test('Ensures tests are strictly executing against cybershield_test', () => {
       assertDatabaseIsolated();
-      assert.strictEqual(process.env.DB_NAME, 'cybershield_test');
       assert.strictEqual(process.env.NODE_ENV, 'test');
     });
   });

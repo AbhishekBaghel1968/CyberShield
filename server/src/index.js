@@ -22,7 +22,6 @@ const cookieParser = require('cookie-parser');
 const { json } = require('express');
 
 const { testConnection } = require('./db/connection');
-const { applyPerformanceIndexes } = require('./db/migrate');
 const { validateEnv, assertEnv } = require('./config/validateEnv');
 const healthRouter = require('./routes/health');
 const scansRouter = require('./routes/scans');
@@ -162,11 +161,6 @@ if (require.main === module) {
     assertEnv();
 
     await testConnection();
-    if (process.env.SKIP_STARTUP_MIGRATIONS !== 'true') {
-      await applyPerformanceIndexes({ startupMode: true });
-    } else {
-      console.log('[DB Migration] Startup index verification skipped (SKIP_STARTUP_MIGRATIONS=true).');
-    }
 
     app.listen(PORT, () => {
       console.log(`[CyberShield] Backend running on http://localhost:${PORT}`);

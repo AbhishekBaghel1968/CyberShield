@@ -22,13 +22,18 @@ import apiClient from './apiClient';
 
 function normaliseError(err) {
   if (err.response) {
+    const body = err.response.data;
+    const validationDetail = Array.isArray(body?.errors) && body.errors.length > 0
+      ? body.errors.map((e) => e.msg || e.message).filter(Boolean).join(' ')
+      : null;
     const msg =
-      err.response.data?.error ??
-      err.response.data?.message ??
+      body?.error ??
+      validationDetail ??
+      body?.message ??
       `Server error (${err.response.status})`;
     const error = new Error(msg);
     error.status = err.response.status;
-    error.data = err.response.data;
+    error.data = body;
     return error;
   }
   if (err.request) {
@@ -104,22 +109,49 @@ export async function saveScanResult({
   requireGps = true,
 }) {
   try {
+    const safeScore = Math.min(100, Math.max(0, Math.round(Number(riskScore ?? 0))));
+    const safeCategory = String(riskCategory || 'Low Risk Indicators').trim().slice(0, 50);
+    const safeSummary = String(inputSummary ?? '').trim().slice(0, 512);
+    const safeIndicators = (Array.isArray(indicators) ? indicators : [])
+      .slice(0, 50)
+      .map(({ id, label, weight }) => ({
+        id: id != null ? String(id).slice(0, 80) : undefined,
+        label: label != null ? String(label).slice(0, 200) : undefined,
+        weight: Math.min(100, Math.max(0, Math.round(Number(weight ?? 0)))),
+      }));
+
     const payload = {
       scanType,
-      riskScore,
-      riskCategory,
-      indicators: (indicators ?? []).map(({ id, label, weight }) => ({
-        id,
-        label,
-        weight,
-      })),
-      inputSummary: inputSummary ?? '',
+      riskScore: safeScore,
+      riskCategory: safeCategory,
+      indicators: safeIndicators,
+      inputSummary: safeSummary,
       requireGps: Boolean(requireGps),
     };
 
     if (location && typeof location === 'object') {
+      const consentGranted = location.consentGiven === true;
       payload.location = {
-        ...location,
+        consentGiven: consentGranted,
+        consent: consentGranted ? 'granted' : 'denied',
+        status: consentGranted ? 'granted' : 'denied',
+        source: location.source === 'GEO_IP' ? 'GEO_IP' : 'GPS',
+        latitude:
+          typeof location.latitude === 'number' && Number.isFinite(location.latitude)
+            ? Number(location.latitude)
+            : null,
+        longitude:
+          typeof location.longitude === 'number' && Number.isFinite(location.longitude)
+            ? Number(location.longitude)
+            : null,
+        accuracy:
+          typeof location.accuracy === 'number' && Number.isFinite(location.accuracy) && location.accuracy >= 0
+            ? Number(location.accuracy)
+            : null,
+        capturedAt: location.capturedAt ? String(location.capturedAt).slice(0, 64) : new Date().toISOString(),
+        freshCapture: Boolean(location.freshCapture ?? true),
+        gpsDenied: Boolean(location.gpsDenied),
+        allowGeoIpFallback: false,
         requireGps: Boolean(requireGps),
       };
     }
@@ -204,10 +236,6 @@ export async function getMyIncidents({ page = 1, limit = 20 } = {}) {
       params: { page, limit },
     });
     return data;
-  } catch (err) {
-    throw normaliseError(err);
-  }
-}
   } catch (err) {
     throw normaliseError(err);
   }

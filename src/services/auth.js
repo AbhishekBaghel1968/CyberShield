@@ -1,43 +1,35 @@
 /**
- * CyberShield Phase 4 — Auth Service (Frontend)
+ * CyberShield — Auth Service (Frontend)
  *
- * All auth API calls. Uses the shared apiClient from api.js
- * which has withCredentials: true set — cookies are sent automatically.
- *
- * Functions:
- *   register(name, email, password) → user data
- *   login(email, password)          → user data (cookie set by server)
- *   logout()                        → clears server cookie
- *   getMe()                         → current user data (session restore)
+ * All auth API calls use the shared apiClient (withCredentials: true)
+ * so HttpOnly JWT cookies are sent automatically.
  */
 
 import apiClient from './apiClient';
 
-// ── Register ──────────────────────────────────────────────────────────────
-
 /**
+ * Register a new user account with optional one-time application-level location consent.
  * @param {string} name
  * @param {string} email
  * @param {string} password
- * @returns {Promise<{ id, name, email, role, createdAt }>}
- * @throws if validation fails (422), duplicate email (409), or server error
+ * @param {boolean} [locationConsent=false]
  */
-export async function register(name, email, password) {
+export async function register(name, email, password, locationConsent = false) {
   try {
-    const { data } = await apiClient.post('/api/auth/register', { name, email, password });
+    const { data } = await apiClient.post('/api/auth/register', {
+      name,
+      email,
+      password,
+      locationConsent: Boolean(locationConsent),
+    });
     return data.data;
   } catch (err) {
     throw normaliseError(err);
   }
 }
 
-// ── Login ─────────────────────────────────────────────────────────────────
-
 /**
- * @param {string} email
- * @param {string} password
- * @returns {Promise<{ id, name, email, role }>}
- * @throws on invalid credentials (401) or server error
+ * Authenticate and receive HttpOnly JWT cookie.
  */
 export async function login(email, password) {
   try {
@@ -48,11 +40,8 @@ export async function login(email, password) {
   }
 }
 
-// ── Logout ────────────────────────────────────────────────────────────────
-
 /**
  * Clears the HttpOnly cookie server-side.
- * @returns {Promise<void>}
  */
 export async function logout() {
   try {
@@ -62,12 +51,8 @@ export async function logout() {
   }
 }
 
-// ── Get current user ──────────────────────────────────────────────────────
-
 /**
- * Used on mount to restore session from existing HttpOnly cookie.
- * @returns {Promise<{ id, name, email, role, createdAt }>}
- * @throws 401 if not authenticated
+ * Restore session from existing HttpOnly cookie.
  */
 export async function getMe() {
   try {
@@ -78,12 +63,23 @@ export async function getMe() {
   }
 }
 
-// ── Error normaliser ──────────────────────────────────────────────────────
+/**
+ * Persist or revoke one-time application-level GPS location consent on backend.
+ */
+export async function updateLocationConsent(locationConsent) {
+  try {
+    const { data } = await apiClient.post('/api/auth/consent', {
+      locationConsent: Boolean(locationConsent),
+    });
+    return data.data;
+  } catch (err) {
+    throw normaliseError(err);
+  }
+}
 
 function normaliseError(err) {
   if (err.response) {
     const body = err.response.data;
-    // Pick the most useful error message available
     const msg =
       body?.error ??
       body?.errors?.[0]?.msg ??

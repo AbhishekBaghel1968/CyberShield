@@ -1,21 +1,15 @@
 /**
- * CyberShield Phase 4.3 & 5.9.4 — Server Environment Validation
+ * CyberShield — Server Environment Validation (MongoDB)
  *
- * Validates required environment variables before server startup.
- * Enforces explicit staging vs. production cookie security and SSL cert rules.
- * Ensures non-sensitive reporting: never logs passwords or secrets.
+ * Validates required environment variables before server startup:
+ *  - JWT_SECRET (>= 32 chars)
+ *  - MONGODB_URI (mongodb:// or mongodb+srv://)
+ *  - CLIENT_ORIGIN (mandatory HTTPS in production)
+ *  - COOKIE_SECURE / COOKIE_SAMESITE / TRUST_PROXY / NODE_ENV
  */
 
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-
-/**
- * Validates configuration values in `env` (defaults to process.env).
- * @param {Record<string, string | undefined>} [env=process.env]
- * @returns {{ valid: boolean, errors: string[] }}
- */
 function validateEnv(env = process.env) {
   const errors = [];
 
@@ -66,23 +60,14 @@ function validateEnv(env = process.env) {
     }
   }
 
-  // 4. Database configuration — DB_HOST, DB_USER, DB_NAME required; DB_PORT integer 1-65535
-  if (env.DB_HOST === undefined || typeof env.DB_HOST !== 'string' || env.DB_HOST.trim() === '') {
-    errors.push('DB_HOST is required for database configuration.');
-  }
-
-  if (env.DB_USER === undefined || typeof env.DB_USER !== 'string' || env.DB_USER.trim() === '') {
-    errors.push('DB_USER is required for database configuration.');
-  }
-
-  if (env.DB_NAME === undefined || typeof env.DB_NAME !== 'string' || env.DB_NAME.trim() === '') {
-    errors.push('DB_NAME is required for database configuration.');
-  }
-
-  if (env.DB_PORT !== undefined && env.DB_PORT !== '') {
-    const dbPort = Number(env.DB_PORT);
-    if (!Number.isInteger(dbPort) || dbPort < 1 || dbPort > 65535) {
-      errors.push('DB_PORT must be an integer between 1 and 65535.');
+  // 4. MongoDB URI — MONGODB_URI required (or MONGODB_TEST_URI in test)
+  const mongoUri = env.NODE_ENV === 'test' ? (env.MONGODB_TEST_URI || env.MONGODB_URI) : env.MONGODB_URI;
+  if (!mongoUri || typeof mongoUri !== 'string' || mongoUri.trim() === '') {
+    errors.push('MONGODB_URI is required for database configuration.');
+  } else {
+    const trimmedUri = mongoUri.trim();
+    if (!trimmedUri.startsWith('mongodb://') && !trimmedUri.startsWith('mongodb+srv://')) {
+      errors.push('MONGODB_URI must start with "mongodb://" or "mongodb+srv://".');
     }
   }
 
@@ -130,70 +115,18 @@ function validateEnv(env = process.env) {
     }
   }
 
-  // 9. DB_SSL, DB_SSL_REJECT_UNAUTHORIZED & CA certificate path validation
-  if (env.DB_SSL !== undefined && env.DB_SSL !== '') {
-    if (!['true', 'false'].includes(env.DB_SSL)) {
-      errors.push('DB_SSL must be "true" or "false".');
-    }
-  }
-
-  if (env.DB_SSL_REJECT_UNAUTHORIZED !== undefined && env.DB_SSL_REJECT_UNAUTHORIZED !== '') {
-    if (!['true', 'false'].includes(env.DB_SSL_REJECT_UNAUTHORIZED)) {
-      errors.push('DB_SSL_REJECT_UNAUTHORIZED must be "true" or "false".');
-    }
-  }
-
-  if (isProd && env.DB_SSL !== 'true') {
-    errors.push(
-      'DB_SSL must be "true" when NODE_ENV is "production" to prevent plaintext database connections.'
-    );
-  }
-
-  if (isProd && env.DB_SSL_REJECT_UNAUTHORIZED === 'false') {
-    errors.push(
-      'DB_SSL_REJECT_UNAUTHORIZED cannot be "false" when NODE_ENV is "production". TLS certificate verification is mandatory.'
-    );
-  }
-
-  if (env.SKIP_STARTUP_MIGRATIONS !== undefined && env.SKIP_STARTUP_MIGRATIONS !== '') {
-    if (!['true', 'false'].includes(env.SKIP_STARTUP_MIGRATIONS)) {
-      errors.push('SKIP_STARTUP_MIGRATIONS must be "true" or "false".');
-    }
-  }
-
-  if (env.DB_SSL === 'true') {
-    const caPath = env.DB_CA_CERT_PATH?.trim();
-    const caInline = env.DB_CA_CERT?.trim();
-    if (caPath) {
-      const resolvedCa = path.isAbsolute(caPath)
-        ? caPath
-        : path.resolve(__dirname, '../../..', caPath);
-      if (!fs.existsSync(resolvedCa)) {
-        errors.push(`DB_CA_CERT_PATH file does not exist: ${caPath}`);
-      }
-    } else if (caInline && !caInline.replace(/\\n/g, '\n').includes('BEGIN CERTIFICATE')) {
-      errors.push('DB_CA_CERT must be a valid PEM certificate containing BEGIN CERTIFICATE.');
-    }
-  }
-
   return {
     valid: errors.length === 0,
     errors,
   };
 }
 
-/**
- * Asserts that the environment is valid. Throws an Error with non-sensitive details if invalid.
- * @param {Record<string, string | undefined>} [env=process.env]
- */
 function assertEnv(env = process.env) {
   const { valid, errors } = validateEnv(env);
   if (!valid) {
-    const message = [
-      '[CyberShield] Startup validation failed — invalid configuration:',
-      ...errors.map((e) => `  • ${e}`),
-    ].join('\n');
-    throw new Error(message);
+    throw new Error(
+      `[CyberShield Startup Blocked] Invalid environment configuration:\n  - ${errors.join('\n  - ')}`
+    );
   }
 }
 

@@ -54,9 +54,8 @@ ENV PORT=5000
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev
 
-# Copy backend source, migrations, and safe backup scripts
+# Copy backend source
 COPY server/src ./src
-COPY server/scripts ./scripts
 
 # Run as unprivileged non-root user for container security
 RUN chown -R node:node /app/server

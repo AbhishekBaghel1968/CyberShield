@@ -1,125 +1,133 @@
 /**
- * CyberShield Phase 3 — MySQL Connection Pool
+ * CyberShield — MongoDB Connection Manager (Mongoose)
  *
- * Uses mysql2 promise-based pool for safe, non-blocking queries.
- * All SQL uses parameterised placeholders — never string interpolation.
+ * Manages the singleton Mongoose connection using `MONGODB_URI`
+ * (or `MONGODB_TEST_URI` when `NODE_ENV=test`).
+ *
+ * Security & Safety:
+ *  - Masks credentials in all logs.
+ *  - Enforces test database isolation when `NODE_ENV === 'test'`.
+ *  - Non-fatal startup test so API process can report /api/health/ready -> 503 cleanly.
  */
 
 'use strict';
 
-const mysql = require('mysql2/promise');
-const { loadDbEnv, buildDbSslConfig } = require('./sslConfig');
+const dns = require('dns');
+const path = require('path');
+const dotenv = require('dotenv');
+const mongoose = require('mongoose');
 
-// Load environment variables consistently (.env.test in test, server/.env / root .env otherwise)
-loadDbEnv();
-
-/** Lazily created singleton pool */
-let pool = null;
-
-/**
- * Returns the shared connection pool, creating it on first call.
- * Enforces database isolation: aborts if NODE_ENV=test and DB_NAME=cybershield.
- * @returns {mysql.Pool}
- */
-function getPool() {
-  if (!pool) {
-    const isTest = process.env.NODE_ENV === 'test';
-    const configuredDb = process.env.DB_NAME;
-
-    // Strict safety rule: Prevent tests from ever touching development database
-    if (isTest && configuredDb === 'cybershield') {
-      throw new Error(
-        `[DATABASE ISOLATION VIOLATION] Test execution blocked: NODE_ENV is "test" but DB_NAME is "${configuredDb}". ` +
-        `Tests must strictly use the isolated test database "cybershield_test" to prevent development data pollution.`
-      );
-    }
-
-    const dbName = isTest ? 'cybershield_test' : (configuredDb ?? 'cybershield');
-    const connectionLimit = parseInt(process.env.DB_CONNECTION_LIMIT ?? '15', 10);
-    const queueLimit = parseInt(process.env.DB_QUEUE_LIMIT ?? '100', 10);
-
-    // Optional Cloud Database TLS/SSL configuration (shared with backup/restore utilities)
-    const sslConfig = buildDbSslConfig(process.env);
-
-    pool = mysql.createPool({
-      host: process.env.DB_HOST ?? 'localhost',
-      port: parseInt(process.env.DB_PORT ?? '3306', 10),
-      user: process.env.DB_USER,
-      password: process.env.DB_PASSWORD,
-      database: dbName,
-      waitForConnections: true,
-      connectionLimit,
-      queueLimit,
-      connectTimeout: 10000, // 10s timeout on initial connection
-      enableKeepAlive: true,  // Prevent idle connection drops from MySQL 8.4
-      keepAliveInitialDelay: 10000,
-      // Return dates as strings to avoid timezone confusion
-      dateStrings: true,
-      ...(sslConfig ? { ssl: sslConfig } : {}),
-    });
-  }
-  return pool;
+function loadDbEnv() {
+  const envFile = process.env.NODE_ENV === 'test' ? '.env.test' : '.env';
+  dotenv.config({ path: path.resolve(__dirname, '../../', envFile) });
+  dotenv.config({ path: path.resolve(__dirname, '../../../', envFile) });
 }
 
-/**
- * Retrieves connection pool operational health metrics.
- */
-function getPoolMetrics() {
-  if (!pool) {
-    return { initialized: false, activeConnections: 0, freeConnections: 0, queued: 0 };
+loadDbEnv();
+
+let connectPromise = null;
+
+function resolveMongoUri(env = process.env) {
+  if (env.NODE_ENV === 'test') {
+    return env.MONGODB_TEST_URI || env.MONGODB_URI || '';
   }
+  return env.MONGODB_URI || '';
+}
+
+function assertTestIsolation(uri) {
+  if (process.env.NODE_ENV !== 'test') return;
+  if (!uri) return;
+
+  try {
+    const parsed = new URL(uri.replace(/^mongodb\+srv:\/\//, 'https://').replace(/^mongodb:\/\//, 'http://'));
+    const dbName = parsed.pathname.replace(/^\//, '').split('/')[0];
+    if (dbName === 'cybershield') {
+      throw new Error(
+        '[DATABASE ISOLATION VIOLATION] Test execution blocked: NODE_ENV="test" cannot target the "cybershield" database.'
+      );
+    }
+  } catch (err) {
+    if (err.message.includes('DATABASE ISOLATION VIOLATION')) throw err;
+  }
+}
+
+async function connectDatabase(overrideUri) {
+  const uri = overrideUri || resolveMongoUri(process.env);
+  if (!uri) {
+    throw new Error('MONGODB_URI is not configured.');
+  }
+
+  assertTestIsolation(uri);
+
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
+  if (!connectPromise) {
+    const maxPoolSize = parseInt(process.env.DB_CONNECTION_LIMIT ?? '20', 10);
+    const options = {
+      maxPoolSize: Number.isFinite(maxPoolSize) && maxPoolSize > 0 ? maxPoolSize : 20,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 20000,
+    };
+
+    connectPromise = mongoose
+      .connect(uri, options)
+      .catch(async (err) => {
+        if (err?.syscall === 'querySrv' && err?.code === 'ECONNREFUSED' && uri.startsWith('mongodb+srv://')) {
+          dns.setServers(['8.8.8.8', '1.1.1.1']);
+          return mongoose.connect(uri, options);
+        }
+        throw err;
+      })
+      .then(() => mongoose.connection)
+      .finally(() => {
+        connectPromise = null;
+      });
+  }
+
+  return connectPromise;
+}
+
+function getPoolMetrics() {
+  const readyState = mongoose.connection.readyState;
+  const states = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
   return {
-    initialized: true,
-    totalConnections: pool.pool?._allConnections?.length ?? 0,
-    freeConnections: pool.pool?._freeConnections?.length ?? 0,
-    queuedRequests: pool.pool?._connectionQueue?.length ?? 0,
+    initialized: readyState !== 0,
+    readyState,
+    status: states[readyState] || 'unknown',
+    database: mongoose.connection?.name || null,
   };
 }
 
-/**
- * Closes the active connection pool and resets the singleton reference.
- */
 async function closePool() {
-  if (pool) {
-    const currentPool = pool;
-    pool = null;
+  connectPromise = null;
+  if (mongoose.connection.readyState !== 0) {
     try {
-      await currentPool.end();
+      await mongoose.disconnect();
     } catch {
       // Ignore teardown errors
     }
   }
 }
 
-/**
- * Executes a parameterised query and returns [rows, fields].
- * @param {string} sql
- * @param {Array} params
- */
-async function query(sql, params = []) {
-  const db = getPool();
-  return db.execute(sql, params);
-}
-
-/**
- * Tests the database connection at startup.
- * Logs success or failure; does NOT throw — server continues either way.
- */
 async function testConnection() {
-  let conn = null;
   try {
-    const db = getPool();
-    conn = await db.getConnection();
-    await conn.ping();
-    console.log('[DB] MySQL connection pool ready.');
+    await connectDatabase();
+    console.log('[DB] MongoDB connection ready.');
   } catch (err) {
-    console.warn('[DB] Could not connect to MySQL:', err.message);
-    console.warn('[DB] Scan persistence endpoints will return 503 until a database is available.');
-  } finally {
-    if (conn) {
-      conn.release();
-    }
+    console.warn('[DB] Could not connect to MongoDB:', err.message);
+    console.warn('[DB] Persistence endpoints will return 503 until MongoDB is available.');
   }
 }
 
-module.exports = { getPool, query, testConnection, closePool, getPoolMetrics };
+module.exports = {
+  mongoose,
+  loadDbEnv,
+  resolveMongoUri,
+  connectDatabase,
+  getPoolMetrics,
+  closePool,
+  closeConnection: closePool,
+  testConnection,
+};

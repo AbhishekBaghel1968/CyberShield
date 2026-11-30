@@ -1,14 +1,8 @@
 /**
- * CyberShield Phase 4 — requireAuth Middleware
+ * CyberShield — requireAuth Middleware (MongoDB)
  *
- * Reads the HttpOnly `token` cookie, verifies the JWT, then queries the
- * database to confirm the user still exists.
- *
- * On success:  sets req.user = { id, email, role } and calls next().
- * On failure:  responds with 401 JSON — never redirects.
- *
- * Usage: router.get('/protected', requireAuth, handler)
- *        router.post('/protected', requireAuth, requireAdmin, handler)
+ * Reads the HttpOnly `token` cookie, verifies the JWT, then queries MongoDB
+ * to confirm the user still exists.
  */
 
 'use strict';
@@ -16,23 +10,18 @@
 require('dotenv').config();
 
 const jwt = require('jsonwebtoken');
-const { query } = require('../db/connection');
-
-// DB unavailability error codes — consistent with auth.js & scans.js
-const DB_ERRORS = new Set([
-  'ECONNREFUSED',
-  'ER_ACCESS_DENIED_ERROR',
-  'PROTOCOL_CONNECTION_LOST',
-  'ETIMEDOUT',
-  'EHOSTUNREACH',
-  'ENOTFOUND',
-]);
+const { mongoose } = require('../db/connection');
+const User = require('../models/User');
 
 function isDbUnavailable(err) {
+  if (!err) return false;
   return (
-    DB_ERRORS.has(err.code) ||
-    err.errno === -4078 ||
-    err.code === 'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR'
+    err.name === 'MongoNetworkError' ||
+    err.name === 'MongoServerSelectionError' ||
+    err.name === 'MongooseServerSelectionError' ||
+    err.code === 'ECONNREFUSED' ||
+    err.code === 'ETIMEDOUT' ||
+    mongoose.connection.readyState !== 1
   );
 }
 
@@ -65,21 +54,24 @@ async function requireAuth(req, res, next) {
   }
 
   const userId = payload.sub || payload.id;
-  if (!userId) {
+  if (!userId || !mongoose.Types.ObjectId.isValid(String(userId))) {
     return res.status(401).json({
       success: false,
       error: 'Invalid authentication token.',
     });
   }
 
-  // Validate user still exists in the database
   try {
-    const [rows] = await query(
-      'SELECT id, email, role FROM users WHERE id = ?',
-      [userId]
-    );
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        error: 'Database is unavailable. Please try again shortly.',
+      });
+    }
 
-    if (!rows.length) {
+    const user = await User.findById(userId).select('_id email role').lean();
+
+    if (!user) {
       return res.status(401).json({
         success: false,
         error: 'User account not found.',
@@ -87,9 +79,9 @@ async function requireAuth(req, res, next) {
     }
 
     req.user = {
-      id: rows[0].id,
-      email: rows[0].email,
-      role: rows[0].role,
+      id: String(user._id),
+      email: user.email,
+      role: user.role,
     };
 
     return next();

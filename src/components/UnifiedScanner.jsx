@@ -1,15 +1,15 @@
 /**
  * CyberShield — Unified Five-Vector Threat Scanner
  *
- * Security & Privacy Enforcements:
- *  - Requires authenticated session (useAuth): unauthenticated visitors see a
- *    clear Sign In / Register gate and cannot execute scans.
- *  - Requires fresh per-scan GPS permission (`maximumAge: 0`) BEFORE every scan.
- *  - Never reuses persisted auto-consent or cached GPS coordinates across scans.
- *  - Blocks scan execution and scan API calls if GPS permission is denied,
- *    unavailable, timed out, or unsupported (never substitutes Geo-IP).
- *  - Clarifies that Scan Location records the user's scan point only, NOT the
- *    remote fraudster's physical location.
+ * Workflow & Security Design:
+ *  - Requires authenticated session (useAuth): logged-out visitors see Sign In / Register gate.
+ *  - Separates one-time application-level consent (persisted via backend + per-user consent store)
+ *    from per-scan browser geolocation permission (`maximumAge: 0`, ~15s timeout).
+ *  - Load Sample, typing/pasting, and tab switching NEVER trigger GPS or modals.
+ *  - Once application consent is recorded, clicking Analyse goes DIRECTLY to automatic fresh
+ *    GPS acquisition -> deterministic heuristic analysis -> authenticated backend persistence.
+ *  - Duplicate scan submissions prevented via in-flight lock + disabled loading controls.
+ *  - Guaranteed loading state cleanup in `finally` across all success and error paths.
  */
 
 import { useState, useRef, useCallback } from 'react';
@@ -40,55 +40,44 @@ import {
 } from 'lucide-react';
 import AnalysisResult from './AnalysisResult.jsx';
 import { analyseUrl, analyseSms, analyseEmail, analyseUpi } from '../engine/analysisEngine.js';
-import { captureFreshGpsLocation, GPS_STATUS } from '../services/locationService.js';
+import {
+  captureFreshGpsLocation,
+  hasUserAppConsent,
+  GPS_STATUS,
+} from '../services/locationService.js';
 import { saveScanResult } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 // ---------------------------------------------------------------------------
-// Mandatory Pre-Scan GPS Permission Gate UI
+// One-Time Application Location Consent Dialog
+// Shown ONLY when user has not yet granted application-level consent.
 // ---------------------------------------------------------------------------
-function GpsPermissionModal({
-  scanLabel,
-  gpsState,
-  onAllowAndContinue,
-  onRetry,
-  onCancel,
-}) {
-  const isRequesting = gpsState.phase === 'requesting';
-  const isBlocked = gpsState.phase === 'blocked';
-
+function OneTimeConsentModal({ scanLabel, savingConsent, error, onConfirmConsent, onCancel }) {
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="gps-gate-title"
+      aria-labelledby="one-time-consent-title"
       className="rounded-2xl border border-cyan-500/30 bg-[#080d18] p-6 shadow-xl space-y-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div
-            className={`rounded-xl p-2.5 shrink-0 ${
-              isBlocked
-                ? 'bg-rose-500/15 text-rose-400'
-                : 'bg-cyan-400/15 text-cyan-400'
-            }`}
-          >
-            {isBlocked ? <AlertTriangle size={22} /> : <Navigation size={22} />}
+          <div className="rounded-xl p-2.5 shrink-0 bg-cyan-400/15 text-cyan-400">
+            <Navigation size={22} />
           </div>
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300">
-              <MapPin size={11} /> Mandatory Fresh GPS Verification
+              <MapPin size={11} /> One-Time Location Consent Setup
             </span>
-            <h4 id="gps-gate-title" className="mt-1.5 text-lg font-bold text-white">
-              {isBlocked
-                ? 'Location Permission Required to Run Scan'
-                : `Confirm Location Permission for ${scanLabel}`}
+            <h4 id="one-time-consent-title" className="mt-1.5 text-lg font-bold text-white">
+              Enable Per-Scan GPS Verification for {scanLabel}
             </h4>
           </div>
         </div>
         <button
           type="button"
           onClick={onCancel}
+          disabled={savingConsent}
           aria-label="Cancel and return to form"
           className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-slate-600 hover:text-white transition"
         >
@@ -96,26 +85,23 @@ function GpsPermissionModal({
         </button>
       </div>
 
-      {/* Transparency Details */}
       <div className="rounded-xl border border-slate-800 bg-[#0f172a] p-4 space-y-2.5 text-xs text-slate-300">
         <p>
-          <strong className="text-white">Why GPS is required:</strong> CyberShield captures a single fresh GPS coordinate snapshot at the moment you run a scan to establish your verified{' '}
-          <span className="text-cyan-300 font-medium">Scan Location</span> security log.
+          <strong className="text-white">Why location is required:</strong> CyberShield captures a fresh GPS snapshot at the moment each scan is submitted to establish verified scan-time security context.
         </p>
         <ul className="space-y-1.5 text-slate-400 list-disc pl-4">
           <li>
-            Captured strictly on scan submission — zero background or continuous GPS tracking.
+            You only grant this application-level consent <strong className="text-slate-200">once</strong>. Future scans will automatically request fresh GPS when you click Analyse without repeating this dialog.
           </li>
           <li>
-            Stored securely with this scan record in your account and visible only to you and authorized administrators.
+            Zero background or continuous tracking (<code className="text-cyan-300">maximumAge: 0</code> one-shot capture only). Geo-IP never substitutes for denied GPS.
           </li>
           <li>
-            <strong className="text-slate-200">Important accuracy note:</strong> Scan Location records where your device submitted this check; it does{' '}
-            <em>not</em> trace or identify the physical location of the remote fraudster.
+            <strong className="text-slate-200">Accuracy note:</strong> Scan Location records where your device initiated the scan, not the remote scammer&apos;s location.
           </li>
         </ul>
         <p className="text-[11px] text-slate-400 pt-1">
-          Review full details in our{' '}
+          See our{' '}
           <Link to="/privacy-policy" className="text-cyan-400 underline hover:text-cyan-300">
             Privacy Policy
           </Link>
@@ -123,78 +109,107 @@ function GpsPermissionModal({
         </p>
       </div>
 
-      {/* Blocked Error Banner with Browser Instructions */}
-      {isBlocked && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 space-y-2 text-xs text-rose-200"
-        >
-          <div className="flex items-center gap-2 font-semibold text-rose-300">
-            <AlertCircle size={15} className="shrink-0" />
-            <span>
-              Scan Blocked — GPS Status:{' '}
-              {gpsState.status === GPS_STATUS.DENIED
-                ? 'Permission Denied'
-                : gpsState.status === GPS_STATUS.TIMEOUT
-                ? 'Timed Out'
-                : gpsState.status === GPS_STATUS.UNSUPPORTED
-                ? 'Unsupported Browser/Context'
-                : 'Location Unavailable'}
-            </span>
-          </div>
-          <p className="text-rose-200/90 leading-relaxed">{gpsState.error}</p>
-          {gpsState.guidance && (
-            <p className="text-[11px] text-slate-300 bg-slate-950/60 rounded-lg border border-rose-500/20 px-3 py-2">
-              <strong className="text-white">How to fix:</strong> {gpsState.guidance}
-            </p>
-          )}
-          <p className="text-[11px] text-amber-300">
-            Scan execution and API saving remain locked until fresh GPS permission succeeds. Geo-IP cannot bypass denied GPS permission.
-          </p>
+      {error && (
+        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300 flex items-center gap-2">
+          <AlertCircle size={15} className="shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
-      {/* Actions */}
       <div className="flex flex-col-reverse sm:flex-row gap-3">
         <button
           type="button"
           onClick={onCancel}
-          disabled={isRequesting}
+          disabled={savingConsent}
           className="rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
         >
-          Cancel / Return
+          Cancel
         </button>
+        <button
+          type="button"
+          onClick={onConfirmConsent}
+          disabled={savingConsent}
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20 disabled:opacity-60"
+        >
+          {savingConsent ? (
+            <>
+              <Loader2 size={16} className="animate-spin" />
+              Saving Consent…
+            </>
+          ) : (
+            <>
+              <Navigation size={16} />
+              Grant One-Time Consent &amp; Scan
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
 
-        {isBlocked ? (
+// ---------------------------------------------------------------------------
+// Inline Recoverable GPS / API Error Alert (shown cleanly on form without modal loop)
+// ---------------------------------------------------------------------------
+function ScanErrorBanner({ error, busy, onRetry, onDismiss }) {
+  if (!error) return null;
+
+  const title =
+    error.type === GPS_STATUS.DENIED
+      ? 'Browser Location Permission Denied'
+      : error.type === GPS_STATUS.TIMEOUT
+      ? 'GPS Acquisition Timed Out'
+      : error.type === GPS_STATUS.UNAVAILABLE
+      ? 'Device Location Unavailable'
+      : error.type === GPS_STATUS.UNSUPPORTED
+      ? 'Browser Geolocation Unsupported'
+      : error.type === GPS_STATUS.CONSENT_REQUIRED
+      ? 'Location Consent Required'
+      : 'Scan Submission Error';
+
+  return (
+    <div
+      role="alert"
+      className="mb-5 rounded-2xl border border-rose-500/35 bg-rose-500/10 p-4 space-y-2.5 text-xs text-rose-200"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2 font-semibold text-rose-300">
+          <AlertCircle size={16} className="shrink-0" />
+          <span>{title}</span>
+        </div>
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss error"
+          className="text-rose-300/80 hover:text-white"
+        >
+          <X size={14} />
+        </button>
+      </div>
+
+      <p className="leading-relaxed text-rose-100">{error.message}</p>
+
+      {error.guidance && (
+        <p className="rounded-lg border border-rose-500/20 bg-slate-950/60 px-3 py-2 text-[11px] text-slate-200">
+          <strong className="text-white">How to fix:</strong> {error.guidance}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2 pt-1">
+        {onRetry && (
           <button
             type="button"
+            disabled={busy}
             onClick={onRetry}
-            disabled={isRequesting}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-300 transition disabled:opacity-50"
           >
-            <RefreshCw size={16} />
-            Retry Permission
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onAllowAndContinue}
-            disabled={isRequesting}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20 disabled:opacity-60"
-          >
-            {isRequesting ? (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                Acquiring Fresh GPS…
-              </>
-            ) : (
-              <>
-                <Navigation size={16} />
-                Allow Location & Continue
-              </>
-            )}
+            <RefreshCw size={13} />
+            Retry GPS &amp; Analyse
           </button>
         )}
+        <span className="text-[11px] text-slate-400">
+          Geo-IP fallback is disabled when GPS fails or is denied.
+        </span>
       </div>
     </div>
   );
@@ -203,7 +218,7 @@ function GpsPermissionModal({
 // ---------------------------------------------------------------------------
 // Verified Scan Location Summary Card (shown beside Result)
 // ---------------------------------------------------------------------------
-function ScanLocationSummaryCard({ location, persistenceState, savedScanId }) {
+function ScanLocationSummaryCard({ location, savedScanId, localOnly = false }) {
   if (!location) return null;
 
   return (
@@ -240,12 +255,9 @@ function ScanLocationSummaryCard({ location, persistenceState, savedScanId }) {
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-emerald-500/15 text-[11px]">
         <span className="text-slate-400">
-          Note: This is your device&apos;s Scan Location, not the remote scammer&apos;s location.
-          {persistenceState === 'error' && (
-            <span className="ml-2 text-amber-300">
-              (Result displayed locally; history sync failed.)
-            </span>
-          )}
+          {localOnly
+            ? 'Client-side visual inspection complete with verified fresh GPS context.'
+            : 'Saved to your scan history. Note: this is your device Scan Location, not the scammer’s location.'}
         </span>
         {savedScanId && (
           <Link
@@ -261,7 +273,7 @@ function ScanLocationSummaryCard({ location, persistenceState, savedScanId }) {
 }
 
 // ---------------------------------------------------------------------------
-// Shared field components
+// Shared field & button helpers
 // ---------------------------------------------------------------------------
 function FieldError({ message }) {
   if (!message) return null;
@@ -290,10 +302,30 @@ function inputClass(hasError) {
   }`;
 }
 
+function AnalyseSubmitButton({ busy, phase, idleLabel, disabled = false }) {
+  const label =
+    phase === 'gps'
+      ? 'Acquiring Fresh GPS…'
+      : phase === 'saving'
+      ? 'Saving Scan…'
+      : idleLabel;
+
+  return (
+    <button
+      type="submit"
+      disabled={busy || disabled}
+      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20 disabled:opacity-50 disabled:cursor-not-allowed"
+    >
+      {busy ? <Loader2 size={17} className="animate-spin" /> : <ShieldCheck size={17} />}
+      {label}
+    </button>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // TAB: URL Scanner
 // ---------------------------------------------------------------------------
-function URLScanner({ runWithMandatoryGps }) {
+function URLScanner({ executeScan, scanProgress, onClearError }) {
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
   const [resultData, setResultData] = useState(null);
@@ -315,32 +347,26 @@ function URLScanner({ runWithMandatoryGps }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (scanProgress.busy) return;
     const err = validate();
     setError(err);
     if (err) return;
 
     const trimmed = url.trim();
-    runWithMandatoryGps({
+    executeScan({
       scanLabel: 'URL Threat Scan',
-      onAuthorized: async (gpsLocation) => {
+      runScan: async (gpsLocation) => {
         const res = analyseUrl(trimmed);
-        let savedScanId = null;
-        let persistenceState = 'saved';
-        try {
-          const saved = await saveScanResult({
-            scanType: 'url',
-            riskScore: res.score,
-            riskCategory: res.category,
-            indicators: res.indicators,
-            inputSummary: trimmed,
-            location: gpsLocation,
-            requireGps: true,
-          });
-          savedScanId = saved?.data?.id ?? null;
-        } catch {
-          persistenceState = 'error';
-        }
-        setResultData({ res, location: gpsLocation, savedScanId, persistenceState });
+        const saved = await saveScanResult({
+          scanType: 'url',
+          riskScore: res.score,
+          riskCategory: res.category,
+          indicators: res.indicators,
+          inputSummary: trimmed,
+          location: gpsLocation,
+          requireGps: true,
+        });
+        setResultData({ res, location: gpsLocation, savedScanId: saved?.data?.id ?? null });
       },
     });
   }
@@ -349,17 +375,14 @@ function URLScanner({ runWithMandatoryGps }) {
     setUrl('');
     setError('');
     setResultData(null);
+    onClearError();
   }
 
   if (resultData) {
     return (
       <div>
         <AnalysisResult result={resultData.res} onReset={handleReset} />
-        <ScanLocationSummaryCard
-          location={resultData.location}
-          persistenceState={resultData.persistenceState}
-          savedScanId={resultData.savedScanId}
-        />
+        <ScanLocationSummaryCard location={resultData.location} savedScanId={resultData.savedScanId} />
       </div>
     );
   }
@@ -374,8 +397,9 @@ function URLScanner({ runWithMandatoryGps }) {
             </FieldLabel>
             <button
               type="button"
-              onClick={() => { setUrl(SAMPLE); setError(''); setResultData(null); }}
-              className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20"
+              disabled={scanProgress.busy}
+              onClick={() => { setUrl(SAMPLE); setError(''); setResultData(null); onClearError(); }}
+              className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
             >
               <Sparkles size={11} /> Load Sample
             </button>
@@ -384,10 +408,9 @@ function URLScanner({ runWithMandatoryGps }) {
             id="url-input"
             type="url"
             value={url}
-            onChange={(e) => { setUrl(e.target.value); if (error) setError(''); }}
+            onChange={(e) => { setUrl(e.target.value); if (error) setError(''); onClearError(); }}
             placeholder="https://example.com/verify?token=..."
             className={inputClass(!!error)}
-            aria-describedby={error ? 'url-error' : undefined}
           />
           <FieldError message={error} />
           <p className="mt-1.5 text-[11px] text-slate-400">
@@ -396,16 +419,12 @@ function URLScanner({ runWithMandatoryGps }) {
         </div>
 
         <div className="flex gap-3">
-          <button
-            type="submit"
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20"
-          >
-            <ShieldCheck size={17} /> Analyse URL
-          </button>
+          <AnalyseSubmitButton busy={scanProgress.busy} phase={scanProgress.phase} idleLabel="Analyse URL" />
           <button
             type="button"
+            disabled={scanProgress.busy}
             onClick={handleReset}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
           >
             <RotateCcw size={15} /> Reset
           </button>
@@ -418,7 +437,7 @@ function URLScanner({ runWithMandatoryGps }) {
 // ---------------------------------------------------------------------------
 // TAB: SMS / WhatsApp Scanner
 // ---------------------------------------------------------------------------
-function SMSScanner({ runWithMandatoryGps }) {
+function SMSScanner({ executeScan, scanProgress, onClearError }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [resultData, setResultData] = useState(null);
@@ -428,6 +447,7 @@ function SMSScanner({ runWithMandatoryGps }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (scanProgress.busy) return;
     if (!message.trim()) {
       setError('Message text is required.');
       return;
@@ -439,27 +459,20 @@ function SMSScanner({ runWithMandatoryGps }) {
     setError('');
     const trimmed = message.trim();
 
-    runWithMandatoryGps({
+    executeScan({
       scanLabel: 'SMS / WhatsApp Scan',
-      onAuthorized: async (gpsLocation) => {
+      runScan: async (gpsLocation) => {
         const res = analyseSms(trimmed);
-        let savedScanId = null;
-        let persistenceState = 'saved';
-        try {
-          const saved = await saveScanResult({
-            scanType: 'sms',
-            riskScore: res.score,
-            riskCategory: res.category,
-            indicators: res.indicators,
-            inputSummary: trimmed,
-            location: gpsLocation,
-            requireGps: true,
-          });
-          savedScanId = saved?.data?.id ?? null;
-        } catch {
-          persistenceState = 'error';
-        }
-        setResultData({ res, location: gpsLocation, savedScanId, persistenceState });
+        const saved = await saveScanResult({
+          scanType: 'sms',
+          riskScore: res.score,
+          riskCategory: res.category,
+          indicators: res.indicators,
+          inputSummary: trimmed,
+          location: gpsLocation,
+          requireGps: true,
+        });
+        setResultData({ res, location: gpsLocation, savedScanId: saved?.data?.id ?? null });
       },
     });
   }
@@ -468,17 +481,14 @@ function SMSScanner({ runWithMandatoryGps }) {
     setMessage('');
     setError('');
     setResultData(null);
+    onClearError();
   }
 
   if (resultData) {
     return (
       <div>
         <AnalysisResult result={resultData.res} onReset={handleReset} />
-        <ScanLocationSummaryCard
-          location={resultData.location}
-          persistenceState={resultData.persistenceState}
-          savedScanId={resultData.savedScanId}
-        />
+        <ScanLocationSummaryCard location={resultData.location} savedScanId={resultData.savedScanId} />
       </div>
     );
   }
@@ -495,10 +505,11 @@ function SMSScanner({ runWithMandatoryGps }) {
               <span className="text-[11px] text-slate-400">{message.length} chars</span>
               <button
                 type="button"
-                onClick={() => { setMessage(SAMPLE); setError(''); setResultData(null); }}
-                className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20"
+                disabled={scanProgress.busy}
+                onClick={() => { setMessage(SAMPLE); setError(''); setResultData(null); onClearError(); }}
+                className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
               >
-                <Sparkles size={11} /> Sample
+                <Sparkles size={11} /> Load Sample
               </button>
             </div>
           </div>
@@ -506,7 +517,7 @@ function SMSScanner({ runWithMandatoryGps }) {
             id="sms-input"
             rows={5}
             value={message}
-            onChange={(e) => { setMessage(e.target.value); if (error) setError(''); }}
+            onChange={(e) => { setMessage(e.target.value); if (error) setError(''); onClearError(); }}
             placeholder="Paste a suspicious SMS or WhatsApp message here…"
             className={`${inputClass(!!error)} resize-y`}
           />
@@ -514,16 +525,12 @@ function SMSScanner({ runWithMandatoryGps }) {
         </div>
 
         <div className="flex gap-3">
-          <button
-            type="submit"
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20"
-          >
-            <ShieldCheck size={17} /> Analyse Message
-          </button>
+          <AnalyseSubmitButton busy={scanProgress.busy} phase={scanProgress.phase} idleLabel="Analyse Message" />
           <button
             type="button"
+            disabled={scanProgress.busy}
             onClick={handleReset}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
           >
             <RotateCcw size={15} /> Reset
           </button>
@@ -542,7 +549,7 @@ const SAMPLE_EMAIL = {
   body: 'Dear Customer, we identified multiple unverified login attempts. To prevent permanent suspension, click here to verify your OTP immediately. http://fake-bank-portal.net/verify',
 };
 
-function EmailScanner({ runWithMandatoryGps }) {
+function EmailScanner({ executeScan, scanProgress, onClearError }) {
   const [sender, setSender] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
@@ -564,6 +571,7 @@ function EmailScanner({ runWithMandatoryGps }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (scanProgress.busy) return;
     const errs = validate();
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
@@ -574,49 +582,39 @@ function EmailScanner({ runWithMandatoryGps }) {
       body: body.trim(),
     };
 
-    runWithMandatoryGps({
+    executeScan({
       scanLabel: 'Email Phishing Scan',
-      onAuthorized: async (gpsLocation) => {
+      runScan: async (gpsLocation) => {
         const res = analyseEmail(payload);
-        let savedScanId = null;
-        let persistenceState = 'saved';
-        try {
-          const saved = await saveScanResult({
-            scanType: 'email',
-            riskScore: res.score,
-            riskCategory: res.category,
-            indicators: res.indicators,
-            inputSummary: payload.sender,
-            location: gpsLocation,
-            requireGps: true,
-          });
-          savedScanId = saved?.data?.id ?? null;
-        } catch {
-          persistenceState = 'error';
-        }
-        setResultData({ res, location: gpsLocation, savedScanId, persistenceState });
+        const saved = await saveScanResult({
+          scanType: 'email',
+          riskScore: res.score,
+          riskCategory: res.category,
+          indicators: res.indicators,
+          inputSummary: payload.sender,
+          location: gpsLocation,
+          requireGps: true,
+        });
+        setResultData({ res, location: gpsLocation, savedScanId: saved?.data?.id ?? null });
       },
     });
   }
 
   function handleReset() {
     setSender(''); setSubject(''); setBody(''); setErrors({}); setResultData(null);
+    onClearError();
   }
 
   function handleSample() {
     setSender(SAMPLE_EMAIL.sender); setSubject(SAMPLE_EMAIL.subject); setBody(SAMPLE_EMAIL.body);
-    setErrors({}); setResultData(null);
+    setErrors({}); setResultData(null); onClearError();
   }
 
   if (resultData) {
     return (
       <div>
         <AnalysisResult result={resultData.res} onReset={handleReset} />
-        <ScanLocationSummaryCard
-          location={resultData.location}
-          persistenceState={resultData.persistenceState}
-          savedScanId={resultData.savedScanId}
-        />
+        <ScanLocationSummaryCard location={resultData.location} savedScanId={resultData.savedScanId} />
       </div>
     );
   }
@@ -629,8 +627,9 @@ function EmailScanner({ runWithMandatoryGps }) {
         </p>
         <button
           type="button"
+          disabled={scanProgress.busy}
           onClick={handleSample}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-300 transition hover:bg-cyan-400/20"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
         >
           <Sparkles size={12} /> Load Sample Phishing Email
         </button>
@@ -643,7 +642,7 @@ function EmailScanner({ runWithMandatoryGps }) {
             id="email-sender"
             type="email"
             value={sender}
-            onChange={(e) => { setSender(e.target.value); if (errors.sender) setErrors((p) => ({ ...p, sender: null })); }}
+            onChange={(e) => { setSender(e.target.value); if (errors.sender) setErrors((p) => ({ ...p, sender: null })); onClearError(); }}
             placeholder="e.g., support@secure-banking-alert.com"
             className={inputClass(!!errors.sender)}
           />
@@ -656,7 +655,7 @@ function EmailScanner({ runWithMandatoryGps }) {
             id="email-subject"
             type="text"
             value={subject}
-            onChange={(e) => { setSubject(e.target.value); if (errors.subject) setErrors((p) => ({ ...p, subject: null })); }}
+            onChange={(e) => { setSubject(e.target.value); if (errors.subject) setErrors((p) => ({ ...p, subject: null })); onClearError(); }}
             placeholder="e.g., Action Required: Verify your banking credentials"
             className={inputClass(!!errors.subject)}
           />
@@ -672,7 +671,7 @@ function EmailScanner({ runWithMandatoryGps }) {
             id="email-body"
             rows={5}
             value={body}
-            onChange={(e) => { setBody(e.target.value); if (errors.body) setErrors((p) => ({ ...p, body: null })); }}
+            onChange={(e) => { setBody(e.target.value); if (errors.body) setErrors((p) => ({ ...p, body: null })); onClearError(); }}
             placeholder="Paste email body content here…"
             className={`${inputClass(!!errors.body)} resize-y`}
           />
@@ -683,16 +682,12 @@ function EmailScanner({ runWithMandatoryGps }) {
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row pt-1">
-          <button
-            type="submit"
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20"
-          >
-            <ShieldCheck size={17} /> Analyse Email
-          </button>
+          <AnalyseSubmitButton busy={scanProgress.busy} phase={scanProgress.phase} idleLabel="Analyse Email" />
           <button
             type="button"
+            disabled={scanProgress.busy}
             onClick={handleReset}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
           >
             <RotateCcw size={15} /> Reset Fields
           </button>
@@ -705,7 +700,7 @@ function EmailScanner({ runWithMandatoryGps }) {
 // ---------------------------------------------------------------------------
 // TAB: UPI / Payment Scanner
 // ---------------------------------------------------------------------------
-function UPIScanner({ runWithMandatoryGps }) {
+function UPIScanner({ executeScan, scanProgress, onClearError }) {
   const [upiInput, setUpiInput] = useState('');
   const [error, setError] = useState('');
   const [resultData, setResultData] = useState(null);
@@ -722,49 +717,39 @@ function UPIScanner({ runWithMandatoryGps }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (scanProgress.busy) return;
     const err = validate();
     setError(err);
     if (err) return;
 
     const trimmed = upiInput.trim();
-    runWithMandatoryGps({
+    executeScan({
       scanLabel: 'UPI / Payment Scan',
-      onAuthorized: async (gpsLocation) => {
+      runScan: async (gpsLocation) => {
         const res = analyseUpi(trimmed);
-        let savedScanId = null;
-        let persistenceState = 'saved';
-        try {
-          const saved = await saveScanResult({
-            scanType: 'upi',
-            riskScore: res.score,
-            riskCategory: res.category,
-            indicators: res.indicators,
-            inputSummary: trimmed,
-            location: gpsLocation,
-            requireGps: true,
-          });
-          savedScanId = saved?.data?.id ?? null;
-        } catch {
-          persistenceState = 'error';
-        }
-        setResultData({ res, location: gpsLocation, savedScanId, persistenceState });
+        const saved = await saveScanResult({
+          scanType: 'upi',
+          riskScore: res.score,
+          riskCategory: res.category,
+          indicators: res.indicators,
+          inputSummary: trimmed,
+          location: gpsLocation,
+          requireGps: true,
+        });
+        setResultData({ res, location: gpsLocation, savedScanId: saved?.data?.id ?? null });
       },
     });
   }
 
   function handleReset() {
-    setUpiInput(''); setError(''); setResultData(null);
+    setUpiInput(''); setError(''); setResultData(null); onClearError();
   }
 
   if (resultData) {
     return (
       <div>
         <AnalysisResult result={resultData.res} onReset={handleReset} />
-        <ScanLocationSummaryCard
-          location={resultData.location}
-          persistenceState={resultData.persistenceState}
-          savedScanId={resultData.savedScanId}
-        />
+        <ScanLocationSummaryCard location={resultData.location} savedScanId={resultData.savedScanId} />
       </div>
     );
   }
@@ -787,7 +772,7 @@ function UPIScanner({ runWithMandatoryGps }) {
             id="upi-input"
             rows={4}
             value={upiInput}
-            onChange={(e) => { setUpiInput(e.target.value); if (error) setError(''); }}
+            onChange={(e) => { setUpiInput(e.target.value); if (error) setError(''); onClearError(); }}
             placeholder="e.g., prize-winner@paytm  —or—  paste a suspicious payment request message"
             className={`${inputClass(!!error)} resize-y`}
           />
@@ -797,31 +782,29 @@ function UPIScanner({ runWithMandatoryGps }) {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => { setUpiInput(SAMPLE_UPI); setError(''); setResultData(null); }}
-            className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20"
+            disabled={scanProgress.busy}
+            onClick={() => { setUpiInput(SAMPLE_UPI); setError(''); setResultData(null); onClearError(); }}
+            className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
           >
-            <Sparkles size={11} /> Sample UPI ID
+            <Sparkles size={11} /> Load Sample UPI ID
           </button>
           <button
             type="button"
-            onClick={() => { setUpiInput(SAMPLE_MSG); setError(''); setResultData(null); }}
-            className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20"
+            disabled={scanProgress.busy}
+            onClick={() => { setUpiInput(SAMPLE_MSG); setError(''); setResultData(null); onClearError(); }}
+            className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
           >
-            <Sparkles size={11} /> Sample Payment Scam Message
+            <Sparkles size={11} /> Load Sample Payment Scam
           </button>
         </div>
 
         <div className="flex gap-3">
-          <button
-            type="submit"
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20"
-          >
-            <ShieldCheck size={17} /> Analyse UPI / Payment
-          </button>
+          <AnalyseSubmitButton busy={scanProgress.busy} phase={scanProgress.phase} idleLabel="Analyse UPI / Payment" />
           <button
             type="button"
+            disabled={scanProgress.busy}
             onClick={handleReset}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
           >
             <RotateCcw size={15} /> Reset
           </button>
@@ -837,7 +820,7 @@ function UPIScanner({ runWithMandatoryGps }) {
 const ACCEPTED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_SIZE_MB = 5;
 
-function ScreenshotScanner({ runWithMandatoryGps }) {
+function ScreenshotScanner({ executeScan, scanProgress, onClearError }) {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [imageDimensions, setImageDimensions] = useState(null);
@@ -847,11 +830,15 @@ function ScreenshotScanner({ runWithMandatoryGps }) {
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef(null);
 
+  const SAMPLE_VISIBLE_TEXT =
+    'Payment of Rs. 25,000 Pending. Enter UPI MPIN to claim reward on refund-desk@ybl';
+
   const handleFile = useCallback((f) => {
     if (!f) return;
     setError('');
     setSubmitted(null);
     setImageDimensions(null);
+    onClearError();
 
     if (!ACCEPTED_TYPES.includes(f.type)) {
       setError('Only JPEG, PNG, WebP, or GIF images are accepted.');
@@ -874,13 +861,20 @@ function ScreenshotScanner({ runWithMandatoryGps }) {
       img.src = dataUrl;
     };
     reader.readAsDataURL(f);
-  }, []);
+  }, [onClearError]);
 
   function handleDrop(e) {
     e.preventDefault();
     setDragging(false);
     const dropped = e.dataTransfer.files[0];
     if (dropped) handleFile(dropped);
+  }
+
+  function handleLoadSampleText() {
+    setVisibleText(SAMPLE_VISIBLE_TEXT);
+    setError('');
+    setSubmitted(null);
+    onClearError();
   }
 
   function handleReset() {
@@ -890,53 +884,47 @@ function ScreenshotScanner({ runWithMandatoryGps }) {
     setVisibleText('');
     setError('');
     setSubmitted(null);
+    onClearError();
     if (inputRef.current) inputRef.current.value = '';
   }
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!file) {
-      setError('Please select or drop a screenshot image file.');
+    if (scanProgress.busy) return;
+    const textTrimmed = visibleText.trim();
+    if (!file && textTrimmed.length < 3) {
+      setError('Please upload a screenshot image or enter suspicious visible text (min 3 characters).');
       return;
     }
 
-    runWithMandatoryGps({
+    executeScan({
       scanLabel: 'Screenshot Inspection',
-      onAuthorized: async (gpsLocation) => {
-        const textTrimmed = visibleText.trim();
+      runScan: async (gpsLocation) => {
         let textAnalysis = null;
         let savedScanId = null;
-        let persistenceState = 'local';
 
         if (textTrimmed.length >= 3) {
           textAnalysis = analyseUpi(textTrimmed);
-          try {
-            const saved = await saveScanResult({
-              scanType: 'upi',
-              riskScore: textAnalysis.score,
-              riskCategory: textAnalysis.category,
-              indicators: textAnalysis.indicators,
-              inputSummary: `screenshot-text:${textTrimmed.slice(0, 60)}`,
-              location: gpsLocation,
-              requireGps: true,
-            });
-            savedScanId = saved?.data?.id ?? null;
-            persistenceState = 'saved';
-          } catch {
-            persistenceState = 'error';
-          }
+          const saved = await saveScanResult({
+            scanType: 'upi',
+            riskScore: textAnalysis.score,
+            riskCategory: textAnalysis.category,
+            indicators: textAnalysis.indicators,
+            inputSummary: `screenshot:${textTrimmed.slice(0, 60)}`,
+            location: gpsLocation,
+            requireGps: true,
+          });
+          savedScanId = saved?.data?.id ?? null;
         }
 
         setSubmitted({
-          name: file.name,
-          size: (file.size / 1024).toFixed(1),
-          type: file.type,
+          name: file ? file.name : 'Extracted Text Inspection',
+          size: file ? (file.size / 1024).toFixed(1) : null,
           dimensions: imageDimensions,
           timestamp: new Date().toLocaleTimeString(),
           location: gpsLocation,
           textAnalysis,
           savedScanId,
-          persistenceState,
         });
       },
     });
@@ -957,7 +945,8 @@ function ScreenshotScanner({ runWithMandatoryGps }) {
               <div>
                 <h4 className="text-base font-semibold text-white">Screenshot Inspection Summary</h4>
                 <p className="text-xs text-slate-400">
-                  {submitted.name} · {submitted.size} KB
+                  {submitted.name}
+                  {submitted.size ? ` · ${submitted.size} KB` : ''}
                   {submitted.dimensions ? ` · ${submitted.dimensions.width}×${submitted.dimensions.height}px` : ''}
                 </p>
               </div>
@@ -981,8 +970,8 @@ function ScreenshotScanner({ runWithMandatoryGps }) {
 
         <ScanLocationSummaryCard
           location={submitted.location}
-          persistenceState={submitted.persistenceState}
           savedScanId={submitted.savedScanId}
+          localOnly={!submitted.textAnalysis}
         />
 
         {!submitted.textAnalysis && (
@@ -1003,7 +992,7 @@ function ScreenshotScanner({ runWithMandatoryGps }) {
       <div className="flex items-start gap-2.5 rounded-xl border border-cyan-500/20 bg-cyan-500/5 px-4 py-3 text-xs text-slate-300">
         <Info size={14} className="mt-0.5 shrink-0 text-cyan-400" />
         <span>
-          Upload a payment screenshot, suspicious QR notice, or chat capture for safe client-side visual review. Optionally paste visible text from the screenshot below to run heuristic scoring.
+          Upload a payment screenshot or chat capture for client-side visual review, and optionally paste visible text or UPI ID below to evaluate &amp; save to your scan history.
         </span>
       </div>
 
@@ -1071,32 +1060,42 @@ function ScreenshotScanner({ runWithMandatoryGps }) {
         )}
 
         <div>
-          <FieldLabel htmlFor="screenshot-visible-text">
-            Optional: Suspicious Text or UPI ID Visible in Screenshot
-          </FieldLabel>
+          <div className="flex items-center justify-between mb-2">
+            <FieldLabel htmlFor="screenshot-visible-text">
+              Suspicious Text or UPI ID Visible in Screenshot
+            </FieldLabel>
+            <button
+              type="button"
+              disabled={scanProgress.busy}
+              onClick={handleLoadSampleText}
+              className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:bg-cyan-400/20 disabled:opacity-50"
+            >
+              <Sparkles size={11} /> Load Sample
+            </button>
+          </div>
           <textarea
             id="screenshot-visible-text"
             rows={2}
             value={visibleText}
-            onChange={(e) => setVisibleText(e.target.value)}
-            placeholder="Optional — copy any UPI ID, URL, or text visible in the image for heuristic evaluation…"
+            onChange={(e) => { setVisibleText(e.target.value); if (error) setError(''); onClearError(); }}
+            placeholder="Copy any UPI ID, URL, or text visible in the image for heuristic evaluation…"
             className={`${inputClass(false)} resize-y`}
           />
         </div>
 
         <div className="flex gap-3">
-          <button
-            type="submit"
-            disabled={!file}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 shadow-lg shadow-cyan-400/20 disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <ShieldCheck size={17} /> Inspect Screenshot
-          </button>
-          {file && (
+          <AnalyseSubmitButton
+            busy={scanProgress.busy}
+            phase={scanProgress.phase}
+            idleLabel="Analyse Screenshot"
+            disabled={!file && visibleText.trim().length < 3}
+          />
+          {(file || visibleText) && (
             <button
               type="button"
+              disabled={scanProgress.busy}
               onClick={handleReset}
-              className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+              className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
             >
               <RotateCcw size={15} /> Clear
             </button>
@@ -1111,51 +1110,11 @@ function ScreenshotScanner({ runWithMandatoryGps }) {
 // TAB configuration
 // ---------------------------------------------------------------------------
 const TABS = [
-  {
-    id: 'url',
-    label: 'URL',
-    fullLabel: 'URL Scanner',
-    icon: LinkIcon,
-    color: 'text-cyan-400',
-    bg: 'bg-cyan-400/10',
-    component: URLScanner,
-  },
-  {
-    id: 'sms',
-    label: 'SMS',
-    fullLabel: 'SMS / WhatsApp',
-    icon: MessageSquareText,
-    color: 'text-violet-400',
-    bg: 'bg-violet-400/10',
-    component: SMSScanner,
-  },
-  {
-    id: 'email',
-    label: 'Email',
-    fullLabel: 'Email Scanner',
-    icon: Mail,
-    color: 'text-amber-400',
-    bg: 'bg-amber-400/10',
-    component: EmailScanner,
-  },
-  {
-    id: 'upi',
-    label: 'UPI',
-    fullLabel: 'UPI / Payment',
-    icon: CreditCard,
-    color: 'text-rose-400',
-    bg: 'bg-rose-400/10',
-    component: UPIScanner,
-  },
-  {
-    id: 'screenshot',
-    label: 'Screenshot',
-    fullLabel: 'Screenshot Inspection',
-    icon: ImageIcon,
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-400/10',
-    component: ScreenshotScanner,
-  },
+  { id: 'url', label: 'URL', fullLabel: 'URL Scanner', icon: LinkIcon, color: 'text-cyan-400', bg: 'bg-cyan-400/10', component: URLScanner },
+  { id: 'sms', label: 'SMS', fullLabel: 'SMS / WhatsApp', icon: MessageSquareText, color: 'text-violet-400', bg: 'bg-violet-400/10', component: SMSScanner },
+  { id: 'email', label: 'Email', fullLabel: 'Email Scanner', icon: Mail, color: 'text-amber-400', bg: 'bg-amber-400/10', component: EmailScanner },
+  { id: 'upi', label: 'UPI', fullLabel: 'UPI / Payment', icon: CreditCard, color: 'text-rose-400', bg: 'bg-rose-400/10', component: UPIScanner },
+  { id: 'screenshot', label: 'Screenshot', fullLabel: 'Screenshot Inspection', icon: ImageIcon, color: 'text-emerald-400', bg: 'bg-emerald-400/10', component: ScreenshotScanner },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1180,7 +1139,6 @@ function ScannerAuthGate() {
         </p>
       </div>
 
-      {/* 5 Available Scanners Preview */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 max-w-2xl mx-auto text-xs">
         {TABS.map((t) => {
           const Icon = t.icon;
@@ -1198,7 +1156,6 @@ function ScannerAuthGate() {
         })}
       </div>
 
-      {/* Login & Registration CTAs */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
         <Link
           to="/login?redirect=/scanner"
@@ -1215,7 +1172,7 @@ function ScannerAuthGate() {
       </div>
 
       <p className="text-[11px] text-slate-400">
-        Every scan requires fresh browser GPS permission prior to execution. Review our{' '}
+        Grant consent once at registration or first scan; fresh GPS is acquired automatically on scan submission. Review our{' '}
         <Link to="/privacy-policy" className="text-cyan-400 hover:underline">
           Privacy Policy
         </Link>{' '}
@@ -1233,61 +1190,130 @@ function ScannerAuthGate() {
 // Main exported component
 // ---------------------------------------------------------------------------
 export default function UnifiedScanner({ initialTab = 'url' }) {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, saveLocationConsent } = useAuth();
   const [activeTab, setActiveTab] = useState(
     TABS.some((t) => t.id === initialTab) ? initialTab : 'url'
   );
-  const [pendingAction, setPendingAction] = useState(null);
-  const [gpsState, setGpsState] = useState({
-    phase: 'idle', // 'idle' | 'prompt' | 'requesting' | 'blocked'
-    status: null,
-    error: '',
-    guidance: '',
+
+  // One-time application consent dialog state (only shown if consent missing/revoked)
+  const [pendingConsentScan, setPendingConsentScan] = useState(null);
+  const [savingConsent, setSavingConsent] = useState(false);
+  const [consentModalError, setConsentModalError] = useState('');
+
+  // Direct GPS + scan API state
+  const inFlightRef = useRef(false);
+  const [scanProgress, setScanProgress] = useState({
+    busy: false,
+    phase: 'idle', // 'idle' | 'gps' | 'saving'
+    error: null,
+    retryAction: null,
   });
 
-  function runWithMandatoryGps({ scanLabel, onAuthorized }) {
-    setPendingAction({ scanLabel, onAuthorized });
-    setGpsState({
-      phase: 'prompt',
-      status: null,
-      error: '',
-      guidance: '',
-    });
-  }
+  const appConsentActive = hasUserAppConsent(user);
 
-  async function handleRequestFreshGps() {
-    if (!pendingAction) return;
-    setGpsState({
-      phase: 'requesting',
-      status: null,
-      error: '',
-      guidance: '',
+  async function performDirectGpsScan({ scanLabel, runScan }) {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    setScanProgress({
+      busy: true,
+      phase: 'gps',
+      error: null,
+      retryAction: { scanLabel, runScan },
     });
 
-    const loc = await captureFreshGpsLocation(true);
-    if (loc.allowed) {
-      const action = pendingAction;
-      setPendingAction(null);
-      setGpsState({ phase: 'idle', status: null, error: '', guidance: '' });
-      await action.onAuthorized(loc);
-    } else {
-      setGpsState({
-        phase: 'blocked',
-        status: loc.status,
-        error: loc.error || 'Fresh GPS permission was denied or unavailable.',
-        guidance: loc.guidance || '',
+    try {
+      const gpsLocation = await captureFreshGpsLocation(true);
+      if (!gpsLocation.allowed) {
+        setScanProgress({
+          busy: false,
+          phase: 'idle',
+          error: {
+            type: gpsLocation.gpsStatus || GPS_STATUS.UNAVAILABLE,
+            message: gpsLocation.error || 'Fresh GPS permission was denied or unavailable.',
+            guidance: gpsLocation.guidance || '',
+          },
+          retryAction: { scanLabel, runScan },
+        });
+        return;
+      }
+
+      setScanProgress((prev) => ({ ...prev, phase: 'saving' }));
+      await runScan(gpsLocation);
+      setScanProgress({ busy: false, phase: 'idle', error: null, retryAction: null });
+    } catch (err) {
+      setScanProgress({
+        busy: false,
+        phase: 'idle',
+        error: {
+          type: err?.status ? `API_${err.status}` : 'SCAN_ERROR',
+          message: err?.message || 'Unable to save or complete scan. Please retry.',
+          guidance:
+            err?.status === 401
+              ? 'Your session expired. Sign in again and retry.'
+              : err?.status === 422
+              ? 'Backend rejected invalid scan fields. Verify input and click Retry.'
+              : 'Verify backend connectivity and click Retry GPS & Analyse.',
+        },
+        retryAction: { scanLabel, runScan },
       });
+    } finally {
+      inFlightRef.current = false;
     }
   }
 
-  function handleCancelGpsPrompt() {
-    setPendingAction(null);
-    setGpsState({ phase: 'idle', status: null, error: '', guidance: '' });
+  function executeScan({ scanLabel, runScan }) {
+    if (inFlightRef.current) return;
+
+    if (!hasUserAppConsent(user)) {
+      setConsentModalError('');
+      setPendingConsentScan({ scanLabel, runScan });
+      return;
+    }
+
+    // Valid application consent already exists -> skip custom modal completely!
+    performDirectGpsScan({ scanLabel, runScan });
+  }
+
+  async function handleConfirmOneTimeConsent() {
+    if (!pendingConsentScan || savingConsent) return;
+    setSavingConsent(true);
+    setConsentModalError('');
+    try {
+      await saveLocationConsent(true);
+      const nextScan = pendingConsentScan;
+      setPendingConsentScan(null);
+      await performDirectGpsScan(nextScan);
+    } catch (err) {
+      setConsentModalError(err?.message || 'Could not save location consent. Please try again.');
+    } finally {
+      setSavingConsent(false);
+    }
+  }
+
+  function handleCancelConsentModal() {
+    if (savingConsent) return;
+    setPendingConsentScan(null);
+    setConsentModalError('');
+  }
+
+  function handleClearError() {
+    if (scanProgress.error) {
+      setScanProgress((prev) => ({ ...prev, error: null }));
+    }
+  }
+
+  function handleRetryScan() {
+    if (scanProgress.retryAction && !inFlightRef.current) {
+      executeScan(scanProgress.retryAction);
+    }
   }
 
   function handleTabChange(nextTab) {
+    if (inFlightRef.current || savingConsent) return;
     setActiveTab(nextTab);
-    handleCancelGpsPrompt();
+    setPendingConsentScan(null);
+    setConsentModalError('');
+    setScanProgress({ busy: false, phase: 'idle', error: null, retryAction: null });
   }
 
   const activeTabData = TABS.find((t) => t.id === activeTab);
@@ -1296,7 +1322,6 @@ export default function UnifiedScanner({ initialTab = 'url' }) {
   return (
     <section id="scanner" className="border-t border-white/10 bg-[#090f1d] py-20">
       <div className="mx-auto max-w-7xl px-6">
-        {/* Section Header */}
         <div className="mx-auto max-w-3xl text-center mb-12">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3.5 py-1 text-xs font-medium text-cyan-400 mb-3">
             <Sparkles size={13} />
@@ -1310,7 +1335,6 @@ export default function UnifiedScanner({ initialTab = 'url' }) {
           </p>
         </div>
 
-        {/* Scanner Card */}
         <div className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-[#0f172a] shadow-2xl shadow-black/30 overflow-hidden">
           {authLoading ? (
             <div className="p-12 flex flex-col items-center justify-center gap-3">
@@ -1360,19 +1384,34 @@ export default function UnifiedScanner({ initialTab = 'url' }) {
                 aria-labelledby={`tab-${activeTab}`}
                 className="p-6 sm:p-8"
               >
-                {/* Mandatory Per-Scan GPS Info Banner */}
-                <div className="mb-6 rounded-2xl border border-cyan-500/20 bg-[#080d18] p-4 text-xs flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-cyan-400/10 text-cyan-400 shrink-0">
-                    <Navigation size={16} />
+                {/* Status Banner: Clean & non-blocking */}
+                <div className="mb-6 rounded-2xl border border-cyan-500/20 bg-[#080d18] p-4 text-xs flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2 rounded-xl bg-cyan-400/10 text-cyan-400 shrink-0">
+                      <Navigation size={16} />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-slate-200">
+                        {appConsentActive
+                          ? 'Direct Scan Ready — Automatic Fresh GPS Enabled'
+                          : 'One-Time Location Consent Needed Before First Scan'}
+                      </p>
+                      <p className="mt-0.5 text-slate-400 text-[11px] leading-relaxed">
+                        {appConsentActive
+                          ? 'One-time consent recorded. Clicking Analyse automatically acquires fresh browser GPS (maximumAge: 0) with no extra confirmation popups.'
+                          : 'You will be asked to confirm location consent once when starting your first scan.'}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-semibold text-slate-200">
-                      Per-Scan GPS Verification Active
-                    </p>
-                    <p className="mt-0.5 text-slate-400 text-[11px] leading-relaxed">
-                      Every scan requests fresh browser GPS permission prior to execution. Denied or unavailable GPS blocks scanning.
-                    </p>
-                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold border ${
+                      appConsentActive
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                    }`}
+                  >
+                    {appConsentActive ? 'Consent Saved' : 'Setup Needed'}
+                  </span>
                 </div>
 
                 {/* Panel Header */}
@@ -1394,19 +1433,28 @@ export default function UnifiedScanner({ initialTab = 'url' }) {
                   )}
                 </div>
 
-                {gpsState.phase !== 'idle' && pendingAction ? (
-                  <GpsPermissionModal
-                    scanLabel={pendingAction.scanLabel}
-                    gpsState={gpsState}
-                    onAllowAndContinue={handleRequestFreshGps}
-                    onRetry={handleRequestFreshGps}
-                    onCancel={handleCancelGpsPrompt}
+                <ScanErrorBanner
+                  error={scanProgress.error}
+                  busy={scanProgress.busy}
+                  onRetry={handleRetryScan}
+                  onDismiss={handleClearError}
+                />
+
+                {pendingConsentScan ? (
+                  <OneTimeConsentModal
+                    scanLabel={pendingConsentScan.scanLabel}
+                    savingConsent={savingConsent}
+                    error={consentModalError}
+                    onConfirmConsent={handleConfirmOneTimeConsent}
+                    onCancel={handleCancelConsentModal}
                   />
                 ) : (
                   ActiveComponent && (
                     <ActiveComponent
                       key={activeTab}
-                      runWithMandatoryGps={runWithMandatoryGps}
+                      executeScan={executeScan}
+                      scanProgress={scanProgress}
+                      onClearError={handleClearError}
                     />
                   )
                 )}

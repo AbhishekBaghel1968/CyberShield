@@ -16,16 +16,13 @@
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
-const { spawnSync } = require('node:child_process');
 
-const { assertDatabaseIsolated, ensureTestDatabaseReady } = require('./testDbHelper');
+const { assertDatabaseIsolated, ensureTestDatabaseReady, closeTestDatabase } = require('./testDbHelper');
 
 process.env.NODE_ENV = 'test';
 process.env.PORT = '0';
-process.env.DB_NAME = 'cybershield_test';
 process.env.JWT_SECRET = 'phase594_test_secret_key_minimum_32_characters_long';
 
 assertDatabaseIsolated();
@@ -34,9 +31,8 @@ const app = require('../index');
 const healthRouter = require('../routes/health');
 const authRouter = require('../routes/auth');
 const { validateEnv } = require('../config/validateEnv');
-const { buildDbSslConfig } = require('../db/sslConfig');
-const { closePool } = require('../db/connection');
-const { applyPerformanceIndexes } = require('../db/migrate');
+const { mongoose, testConnection } = require('../db/connection');
+const Scan = require('../models/Scan');
 const { resolveGeoIp, clearGeoIpCache } = require('../services/geoIpService');
 
 let server;
@@ -78,7 +74,7 @@ describe('Phase 5.9.4 — Production Blocker Remediation Verification', () => {
     if (server) {
       await new Promise((resolve) => server.close(resolve));
     }
-    await closePool();
+    await closeTestDatabase();
   });
 
   // ── V-07: Liveness & Database-Aware Readiness ──────────────────────────────
@@ -100,7 +96,7 @@ describe('Phase 5.9.4 — Production Blocker Remediation Verification', () => {
       }
     });
 
-    test('GET /api/health/ready returns 200 ready when MySQL responds to ping', async () => {
+    test('GET /api/health/ready returns 200 ready when MongoDB responds to ping', async () => {
       const res = await request('GET', '/api/health/ready');
       assert.strictEqual(res.status, 200);
       assert.strictEqual(res.body.success, true);
@@ -135,18 +131,15 @@ describe('Phase 5.9.4 — Production Blocker Remediation Verification', () => {
   describe('V-08: Explicit Cookie & Environment Security Policy', () => {
     const baseEnv = {
       JWT_SECRET: 'a'.repeat(64),
-      DB_HOST: 'localhost',
-      DB_USER: 'cybershield_app',
-      DB_NAME: 'cybershield_test',
+      MONGODB_URI: 'mongodb://127.0.0.1:27017/cybershield_test',
     };
 
     const validProdEnv = {
       ...baseEnv,
+      MONGODB_URI: 'mongodb+srv://user:pass@cluster.mongodb.net/cybershield',
       NODE_ENV: 'production',
       CLIENT_ORIGIN: 'https://cybershield.example.com',
       COOKIE_SECURE: 'true',
-      DB_SSL: 'true',
-      DB_SSL_REJECT_UNAUTHORIZED: 'true',
     };
 
     test('validateEnv rejects COOKIE_SECURE="false" when NODE_ENV="production"', () => {
@@ -213,92 +206,35 @@ describe('Phase 5.9.4 — Production Blocker Remediation Verification', () => {
     });
   });
 
-  // ── V-09 & Part 2-C: Database SSL Helper & Restore Safeguards ──────────────
-  describe('V-09: Database SSL Configuration & Restore Safety Gates', () => {
-    test('buildDbSslConfig & validateEnv prevent plaintext DB or disabled cert checks in production', () => {
+  // ── V-09: MongoDB URI Validation & Connection Readiness ───────────────────
+  describe('V-09: MongoDB URI Validation & Connection Readiness', () => {
+    test('validateEnv requires valid MONGODB_URI scheme and rejects missing or malformed URIs', () => {
       const baseProd = {
         JWT_SECRET: 'a'.repeat(64),
-        DB_HOST: 'rds.example.com',
-        DB_USER: 'cybershield_app',
-        DB_NAME: 'cybershield',
         NODE_ENV: 'production',
         CLIENT_ORIGIN: 'https://cybershield.example.com',
         COOKIE_SECURE: 'true',
       };
 
-      const plaintextCheck = validateEnv({ ...baseProd, DB_SSL: 'false' });
-      assert.strictEqual(plaintextCheck.valid, false);
-      assert.ok(plaintextCheck.errors.some((e) => e.includes('DB_SSL must be "true"')));
+      const missingUri = validateEnv({ ...baseProd });
+      assert.strictEqual(missingUri.valid, false);
+      assert.ok(missingUri.errors.some((e) => e.includes('MONGODB_URI is required')));
 
-      const insecureVerifyCheck = validateEnv({
+      const invalidUri = validateEnv({ ...baseProd, MONGODB_URI: 'mysql://localhost:3306/cybershield' });
+      assert.strictEqual(invalidUri.valid, false);
+      assert.ok(invalidUri.errors.some((e) => e.includes('MONGODB_URI must start with')));
+
+      const validUri = validateEnv({
         ...baseProd,
-        DB_SSL: 'true',
-        DB_SSL_REJECT_UNAUTHORIZED: 'false',
+        MONGODB_URI: 'mongodb+srv://user:pass@cluster.mongodb.net/cybershield?retryWrites=true&w=majority',
       });
-      assert.strictEqual(insecureVerifyCheck.valid, false);
-      assert.ok(insecureVerifyCheck.errors.some((e) => e.includes('DB_SSL_REJECT_UNAUTHORIZED cannot be "false"')));
-
-      assert.throws(
-        () => buildDbSslConfig({ NODE_ENV: 'production', DB_SSL: 'false' }),
-        /plaintext database connections are disallowed/
-      );
-      assert.throws(
-        () => buildDbSslConfig({ NODE_ENV: 'production', DB_SSL: 'true', DB_SSL_REJECT_UNAUTHORIZED: 'false' }),
-        /forbidden in production/
-      );
+      assert.strictEqual(validUri.valid, true, `Expected valid Atlas URI to pass: ${validUri.errors.join('; ')}`);
     });
 
-    test('buildDbSslConfig disables SSL in dev/staging by default and enforces strict cert checks when DB_SSL="true"', () => {
-      assert.strictEqual(buildDbSslConfig({ NODE_ENV: 'staging', DB_SSL: 'false' }), undefined);
-      const ssl = buildDbSslConfig({ NODE_ENV: 'production', DB_SSL: 'true' });
-      assert.deepStrictEqual(ssl, { rejectUnauthorized: true });
-    });
-
-    test('buildDbSslConfig & validateEnv reject missing DB_CA_CERT_PATH', () => {
-      const missingPath = path.join(os.tmpdir(), `nonexistent_ca_${Date.now()}.pem`);
-      assert.throws(() => buildDbSslConfig({ DB_SSL: 'true', DB_CA_CERT_PATH: missingPath }), /does not exist/);
-
-      const envCheck = validateEnv({
-        JWT_SECRET: 'a'.repeat(64),
-        DB_HOST: 'localhost',
-        DB_USER: 'app',
-        DB_NAME: 'cybershield_test',
-        DB_SSL: 'true',
-        DB_CA_CERT_PATH: missingPath,
-      });
-      assert.strictEqual(envCheck.valid, false);
-      assert.ok(envCheck.errors.some((e) => e.includes('DB_CA_CERT_PATH')));
-    });
-
-    test('buildDbSslConfig loads valid PEM CA certificate and rejects invalid non-PEM files', () => {
-      const tmpCert = path.join(os.tmpdir(), `cybershield_test_ca_${Date.now()}.pem`);
-      const badCert = path.join(os.tmpdir(), `cybershield_bad_ca_${Date.now()}.pem`);
-      const pem = '-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A\n-----END CERTIFICATE-----\n';
-      fs.writeFileSync(tmpCert, pem, 'utf8');
-      fs.writeFileSync(badCert, 'not-a-valid-pem-certificate', 'utf8');
-      try {
-        const ssl = buildDbSslConfig({ DB_SSL: 'true', DB_CA_CERT_PATH: tmpCert });
-        assert.strictEqual(ssl.rejectUnauthorized, true);
-        assert.strictEqual(ssl.ca, pem);
-        assert.throws(() => buildDbSslConfig({ DB_SSL: 'true', DB_CA_CERT_PATH: badCert }), /not a valid PEM/);
-      } finally {
-        fs.unlinkSync(tmpCert);
-        fs.unlinkSync(badCert);
-      }
-    });
-
-    test('restoreDb.js blocks destructive restore on protected database without all 3 safeguards', () => {
-      const restoreScript = path.resolve(__dirname, '../../scripts/restoreDb.js');
-      const result = spawnSync(
-        process.execPath,
-        [restoreScript, '--file=dummy.sql', '--db=cybershield', '--confirm'],
-        {
-          encoding: 'utf8',
-          env: { ...process.env, ALLOW_DESTRUCTIVE_RESTORE: 'false' },
-        }
-      );
-      assert.notStrictEqual(result.status, 0);
-      assert.ok(result.stderr.includes('CRITICAL RESTORE SAFETY BLOCKER'));
+    test('testConnection succeeds against active MongoDB test instance', async () => {
+      await testConnection();
+      const pingRes = await mongoose.connection.db.admin().ping();
+      assert.strictEqual(pingRes.ok, 1);
     });
   });
 
@@ -326,27 +262,25 @@ describe('Phase 5.9.4 — Production Blocker Remediation Verification', () => {
       assert.ok(nginx.includes('Referrer-Policy "strict-origin-when-cross-origin" always;'));
     });
 
-    test('docker-compose.yml uses staging DB default, bounded json-file logging, and rollback IMAGE_TAG', () => {
+    test('docker-compose.yml requires external MONGODB_URI and configures healthchecks', () => {
       const compose = fs.readFileSync(path.join(repoRoot, 'docker-compose.yml'), 'utf8');
-      assert.ok(compose.includes('cybershield_staging'), 'Staging compose must not default to dev DB');
-      assert.ok(compose.includes('${IMAGE_TAG:-latest}'), 'Compose must support deterministic rollback image tags');
-      assert.ok(compose.includes('driver: "json-file"'), 'Compose must configure bounded json-file logging');
-      assert.ok(compose.includes('max-size: "10m"'));
-      assert.ok(compose.includes('max-file: "5"'));
+      assert.ok(compose.includes('MONGODB_URI:'), 'Compose must pass external MONGODB_URI');
+      assert.ok(!compose.includes('mysql:'), 'Compose must not define MySQL service');
+      assert.ok(compose.includes('healthcheck:'), 'Compose must configure service healthchecks');
     });
   });
 
-  // ── V-13: PM2 Single-Instance Config & Advisory-Locked Migration ───────────
-  describe('V-13: PM2 Fork Safety & Concurrent Migration Lock', () => {
+  // ── V-13: PM2 Single-Instance Config & Mongoose Index Readiness ───────────
+  describe('V-13: PM2 Fork Safety & Mongoose Index Definitions', () => {
     test('ecosystem.config.cjs enforces instances: 1 in fork mode for MemoryStore rate-limit safety', () => {
       const ecosystem = require('../../../ecosystem.config.cjs');
       assert.strictEqual(ecosystem.apps[0].instances, 1);
       assert.strictEqual(ecosystem.apps[0].exec_mode, 'fork');
     });
 
-    test('applyPerformanceIndexes completes cleanly in startupMode using MySQL advisory lock', async () => {
-      await applyPerformanceIndexes({ startupMode: true });
-      assert.ok(true);
+    test('Scan model defines performance indexes for queries', () => {
+      const indexes = Scan.schema.indexes();
+      assert.ok(Array.isArray(indexes) && indexes.length > 0);
     });
   });
 

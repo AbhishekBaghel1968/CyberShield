@@ -29,11 +29,10 @@ const requireAuth = require('../middleware/requireAuth');
 
 // ── Test environment setup ─────────────────────────────────────────────────
 
-const { assertDatabaseIsolated, ensureTestDatabaseReady } = require('./testDbHelper');
+const { assertDatabaseIsolated, ensureTestDatabaseReady, closeTestDatabase } = require('./testDbHelper');
 
 process.env.NODE_ENV = 'test';
 process.env.PORT = '0';
-process.env.DB_NAME = 'cybershield_test';
 
 assertDatabaseIsolated();
 
@@ -106,12 +105,7 @@ before(async () => {
 
 after(async () => {
   await new Promise((resolve) => server.close(resolve));
-  try {
-    const { closePool } = require('../db/connection');
-    await closePool();
-  } catch {
-    // ignore if pool not open
-  }
+  await closeTestDatabase();
 });
 
 beforeEach(async () => {
@@ -371,13 +365,19 @@ describe('Protected route enforcement', () => {
   });
 
   test('POST /api/auth/admin-bootstrap is disabled (no ADMIN_BOOTSTRAP_SECRET)', async () => {
-    const res = await request('POST', '/api/auth/admin-bootstrap', {
-      bootstrapSecret: 'anything',
-      email: 'test@example.com',
-    });
-    // Returns 410 Gone when ADMIN_BOOTSTRAP_SECRET is not set
-    assert.equal(res.status, 410);
-    assert.equal(res.body.success, false);
+    const origSecret = process.env.ADMIN_BOOTSTRAP_SECRET;
+    delete process.env.ADMIN_BOOTSTRAP_SECRET;
+    try {
+      const res = await request('POST', '/api/auth/admin-bootstrap', {
+        bootstrapSecret: 'anything',
+        email: 'test@example.com',
+      });
+      // Returns 410 Gone when ADMIN_BOOTSTRAP_SECRET is not set
+      assert.equal(res.status, 410);
+      assert.equal(res.body.success, false);
+    } finally {
+      if (origSecret !== undefined) process.env.ADMIN_BOOTSTRAP_SECRET = origSecret;
+    }
   });
 });
 
@@ -688,11 +688,11 @@ describe('Admin authorization (no DB required for basic check)', () => {
     assert.equal(nextCalled, true);
   });
 
-  test('requireAuth.isDbUnavailable recognizes MySQL outage error codes', () => {
+  test('requireAuth.isDbUnavailable recognizes MongoDB outage error codes', () => {
     assert.equal(requireAuth.isDbUnavailable({ code: 'ECONNREFUSED' }), true);
-    assert.equal(requireAuth.isDbUnavailable({ code: 'PROTOCOL_CONNECTION_LOST' }), true);
-    assert.equal(requireAuth.isDbUnavailable({ code: 'ER_ACCESS_DENIED_ERROR' }), true);
-    assert.equal(requireAuth.isDbUnavailable({ errno: -4078 }), true);
+    assert.equal(requireAuth.isDbUnavailable({ code: 'ETIMEDOUT' }), true);
+    assert.equal(requireAuth.isDbUnavailable({ name: 'MongoNetworkError' }), true);
+    assert.equal(requireAuth.isDbUnavailable({ name: 'MongoServerSelectionError' }), true);
     assert.equal(requireAuth.isDbUnavailable({ code: 'OTHER_APP_ERROR' }), false);
   });
 });

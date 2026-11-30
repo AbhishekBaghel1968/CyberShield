@@ -23,11 +23,10 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 
 // Start the Express app on an ephemeral port for testing
-const { assertDatabaseIsolated, ensureTestDatabaseReady } = require('./testDbHelper');
+const { assertDatabaseIsolated, ensureTestDatabaseReady, closeTestDatabase } = require('./testDbHelper');
 
 process.env.NODE_ENV = 'test';
 process.env.PORT = '0'; // OS-assigned port
-process.env.DB_NAME = 'cybershield_test';
 
 assertDatabaseIsolated();
 
@@ -86,12 +85,7 @@ before(async () => {
 
 after(async () => {
   await new Promise((resolve) => server.close(resolve));
-  try {
-    const { closePool } = require('../db/connection');
-    await closePool();
-  } catch {
-    // ignore if pool not open
-  }
+  await closeTestDatabase();
 });
 
 // ── 1. Health endpoint ─────────────────────────────────────────────────────
@@ -293,12 +287,9 @@ describe('Startup environment validation', () => {
 
   const validEnv = {
     JWT_SECRET: 'a-valid-secret-key-that-is-at-least-32-characters-long!',
-    DB_USER: 'test_user',
+    MONGODB_URI: 'mongodb://127.0.0.1:27017/cybershield_test',
     PORT: '5000',
     CLIENT_ORIGIN: 'http://localhost:5173',
-    DB_HOST: 'localhost',
-    DB_PORT: '3306',
-    DB_NAME: 'cybershield',
     NODE_ENV: 'test',
   };
 
@@ -322,25 +313,18 @@ describe('Startup environment validation', () => {
     assert.ok(result.errors.some((e) => e.includes('at least 32 characters')));
   });
 
-  test('validateEnv fails when DB_HOST is missing', () => {
-    const { DB_HOST: _omit, ...env } = validEnv;
+  test('validateEnv fails when MONGODB_URI is missing', () => {
+    const { MONGODB_URI: _omit, ...env } = validEnv;
     const result = validateEnv(env);
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some((e) => e.includes('DB_HOST is required')));
+    assert.ok(result.errors.some((e) => e.includes('MONGODB_URI is required')));
   });
 
-  test('validateEnv fails when DB_USER is missing', () => {
-    const { DB_USER: _omit, ...env } = validEnv;
+  test('validateEnv fails when MONGODB_URI has invalid scheme', () => {
+    const env = { ...validEnv, MONGODB_URI: 'http://localhost:27017/cybershield' };
     const result = validateEnv(env);
     assert.equal(result.valid, false);
-    assert.ok(result.errors.some((e) => e.includes('DB_USER is required')));
-  });
-
-  test('validateEnv fails when DB_NAME is missing', () => {
-    const { DB_NAME: _omit, ...env } = validEnv;
-    const result = validateEnv(env);
-    assert.equal(result.valid, false);
-    assert.ok(result.errors.some((e) => e.includes('DB_NAME is required')));
+    assert.ok(result.errors.some((e) => e.includes('mongodb://') || e.includes('mongodb+srv://')));
   });
 
   test('validateEnv fails when PORT is not a valid integer', () => {
@@ -355,13 +339,6 @@ describe('Startup environment validation', () => {
     const result = validateEnv(env);
     assert.equal(result.valid, false);
     assert.ok(result.errors.some((e) => e.includes('PORT must be an integer')));
-  });
-
-  test('validateEnv fails when DB_PORT is out of range', () => {
-    const env = { ...validEnv, DB_PORT: '-1' };
-    const result = validateEnv(env);
-    assert.equal(result.valid, false);
-    assert.ok(result.errors.some((e) => e.includes('DB_PORT must be an integer')));
   });
 
   test('validateEnv fails when CLIENT_ORIGIN is not a valid URL', () => {
@@ -382,15 +359,15 @@ describe('Startup environment validation', () => {
     const secretValue = 'a-super-secret-password-1234567890';
     const env = {
       JWT_SECRET: 'short', // invalid
-      DB_USER: '', // invalid
+      MONGODB_URI: '', // invalid
     };
 
     assert.throws(
       () => assertEnv(env),
       (err) => {
-        assert.ok(err.message.includes('Startup validation failed'));
+        assert.ok(err.message.includes('Invalid environment configuration'));
         assert.ok(err.message.includes('JWT_SECRET'));
-        assert.ok(err.message.includes('DB_USER'));
+        assert.ok(err.message.includes('MONGODB_URI'));
         assert.ok(!err.message.includes(secretValue));
         return true;
       }
